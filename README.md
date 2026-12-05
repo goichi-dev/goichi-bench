@@ -80,6 +80,52 @@ after the network path stops:
 | echo | 24.0 | 25.8 | 35.2 |
 | chi | 24.9 | 27.6 | 35.2 |
 
+### Where goichi's gap to fiber comes from
+
+goichi's router is not what puts it behind fiber. Two of its safe defaults are:
+the 60 s read, 60 s write and 120 s idle timeouts that `Listen` sets, and the
+`SecurityHeaders` middleware that `goichi.New` installs. To show this, three
+variants serve goichi's router with those defaults taken away one at a time:
+
+| variant | timeouts | default middleware (`Recover`, `SecurityHeaders`) | `Server` header |
+|---|---|---|---|
+| `goichi` | yes | yes | yes |
+| `gx-notimeout` | — | yes | yes |
+| `gx-nomw` | yes | — | yes |
+| `gx-bare` | — | — | — |
+
+They were measured on 2026-12-05 on the same host, twice, in opposite order:
+[`results/goichi-variants/`](results/goichi-variants/). Server CPU per request,
+mean of the two runs:
+
+| µs server CPU/req | goichi | gx-notimeout | gx-nomw | gx-bare | fiber |
+|---|---|---|---|---|---|
+| `static` | 14.1 | 12.6 | 12.9 | **11.6** | 11.4 |
+| `param` | 15.1 | 13.4 | 13.8 | **12.4** | 12.7 |
+| `params3` | 15.6 | 14.0 | 14.6 | **12.7** | 13.7 |
+| `json` | 16.2 | 14.4 | 15.1 | **13.1** | 14.2 |
+| `post` | 18.2 | 16.9 | 17.6 | **15.7** | 19.4 |
+| `many` | 15.1 | 13.6 | 14.2 | **12.3** | 15.9 |
+
+- **The timeouts cost about 1.5 µs per request (≈10%).** With them set,
+  fasthttp moves a socket deadline about three times per request; fiber sets
+  no timeouts by default and so pays nothing, at the price of no protection
+  against slow clients.
+- **`SecurityHeaders` costs about 1.0 µs (6–8%).** Six headers, one of them a
+  120-byte `Content-Security-Policy`, are set on every response
+  (560–680 ns in process) and then written. `Recover` costs a few nanoseconds;
+  the `Server` header about 0.2 µs.
+- **Without them, goichi matches or beats fiber**: level on `static` and
+  `param`, 7–23% less CPU on `params3`, `json`, `post` and `many`.
+
+The variants run in the same process model as every framework and pass the same
+correctness gate. They are not part of the default run; name them to measure
+them:
+
+```bash
+go run ./cmd/goichi-bench -frameworks goichi,gx-notimeout,gx-nomw,gx-bare,fiber -out results/variants.json
+```
+
 ### Go and Rust: goichi, goichi-rs and axum
 
 goichi-rs, the experimental Rust counterpart of goichi, measured on the same
@@ -453,6 +499,7 @@ cmd/report         result JSON -> SVG charts + HTML report
 cmd/compare        two result JSONs -> regression verdict
 cmd/worker         serves, or measures, exactly one framework (spawned)
 internal/apps      one REST application per framework, identical routes
+                   (+ gx-* variants of goichi, run only when named)
 rust/              the same routes on goichi-rs and axum (one Cargo binary)
 internal/loadgen   HTTP load generator and latency histogram
 internal/micro     in-process measurement
