@@ -245,7 +245,7 @@ dependencies = [
 [[package]]
 name = "goichi"
 version = "0.0.1"
-source = "git+https://github.com/goichi-dev/goichi-rs?rev=1038f22554d80c8ec60c7d6b6cf2d584b13cd222#1038f22554d80c8ec60c7d6b6cf2d584b13cd222"
+source = "git+https://github.com/goichi-dev/goichi-rs?rev=c4b5074ecd4e43ccfeb1b4e473c2105f26474d28#c4b5074ecd4e43ccfeb1b4e473c2105f26474d28"
 dependencies = [
  "base64",
  "bytes",
