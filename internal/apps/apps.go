@@ -33,6 +33,10 @@ type App struct {
 	FastHTTP fasthttp.RequestHandler
 	Listen   func(addr string) error
 	Shutdown func() error
+	// External names a binary outside the Go module that serves this
+	// framework over HTTP. Such an application takes part in the load phase
+	// only.
+	External string
 }
 
 // Builder constructs an application. Listen is only wired up when serve is

@@ -13,6 +13,11 @@ import (
 // colour in every chart.
 const Subject = "goichi"
 
+// RustSubject is goichi's Rust counterpart, highlighted alongside it.
+const RustSubject = "goichi-rs"
+
+func isSubject(name string) bool { return name == Subject || name == RustSubject }
+
 // Figure is one rendered chart plus the table that carries the same numbers.
 type Figure struct {
 	Name     string // file name without extension
@@ -76,7 +81,7 @@ func httpFigure(run *result.Run, frameworks []string, name, title, subtitle stri
 				Value:     v,
 				Display:   displayOr(ok, v, format),
 				Missing:   !ok,
-				Highlight: fw == Subject,
+				Highlight: isSubject(fw),
 			})
 			row = append(row, displayOr(ok, v, format))
 		}
@@ -117,7 +122,7 @@ func microFigure(run *result.Run, frameworks []string, name, title, subtitle str
 				Value:     v,
 				Display:   display,
 				Missing:   !supported,
-				Highlight: fw == Subject,
+				Highlight: isSubject(fw),
 			})
 			row = append(row, display)
 		}
@@ -173,12 +178,16 @@ func frameworkList(run *result.Run) []string {
 	}
 	sort.Strings(out)
 
-	// Keep the subject first so it reads as the reference in every table.
-	for i, name := range out {
-		if name == Subject {
-			copy(out[1:i+1], out[:i])
-			out[0] = Subject
-			break
+	// Keep the subjects first so they read as the reference in every table.
+	front := 0
+	for _, subject := range []string{Subject, RustSubject} {
+		for i, name := range out {
+			if name == subject {
+				copy(out[front+1:i+1], out[front:i])
+				out[front] = subject
+				front++
+				break
+			}
 		}
 	}
 	return out

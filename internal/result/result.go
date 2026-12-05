@@ -27,14 +27,17 @@ type Run struct {
 
 // Env records the machine and the exact framework versions measured.
 type Env struct {
-	GoVersion  string            `json:"go_version"`
-	OS         string            `json:"os"`
-	Arch       string            `json:"arch"`
-	NumCPU     int               `json:"num_cpu"`
-	CPUModel   string            `json:"cpu_model,omitempty"`
-	Versions   map[string]string `json:"framework_versions"`
-	ServerCPUs int               `json:"server_gomaxprocs"`
-	ClientCPUs int               `json:"client_gomaxprocs"`
+	GoVersion string `json:"go_version"`
+	// RustVersion is the rustc that built the Rust frameworks, when any were
+	// measured.
+	RustVersion string            `json:"rust_version,omitempty"`
+	OS          string            `json:"os"`
+	Arch        string            `json:"arch"`
+	NumCPU      int               `json:"num_cpu"`
+	CPUModel    string            `json:"cpu_model,omitempty"`
+	Versions    map[string]string `json:"framework_versions"`
+	ServerCPUs  int               `json:"server_gomaxprocs"`
+	ClientCPUs  int               `json:"client_gomaxprocs"`
 
 	// TimerPeriodNs is the system timer period in force during the run, where
 	// the platform has one. It is recorded because a coarse period inflates

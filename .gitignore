@@ -14,3 +14,6 @@
 
 # Local session notes
 .claude/
+
+# Rust build output
+/rust/target/

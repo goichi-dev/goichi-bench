@@ -19,8 +19,19 @@ func HTML(run *result.Run, figures []Figure) string {
 
 	b.WriteString(`<main>`)
 	fmt.Fprintf(&b, `<h1>goichi REST benchmark</h1>`)
-	fmt.Fprintf(&b, `<p class="lead">goichi measured against gin, fiber, chi, echo and atreugo on identical REST routes. Run on %s, %s/%s, Go %s.</p>`,
-		esc(run.RunAt.Format("2 January 2006 15:04")), esc(run.Env.OS), esc(run.Env.Arch), esc(run.Env.GoVersion))
+	frameworks := frameworkList(run)
+	others := make([]string, 0, len(frameworks))
+	for _, fw := range frameworks {
+		if fw != Subject {
+			others = append(others, fw)
+		}
+	}
+	toolchain := "Go " + run.Env.GoVersion
+	if run.Env.RustVersion != "" {
+		toolchain += ", " + run.Env.RustVersion
+	}
+	fmt.Fprintf(&b, `<p class="lead">goichi measured against %s on identical REST routes. Run on %s, %s/%s, %s.</p>`,
+		esc(joinAnd(others)), esc(run.RunAt.Format("2 January 2006 15:04")), esc(run.Env.OS), esc(run.Env.Arch), esc(toolchain))
 
 	writeGate(&b, run)
 
@@ -94,6 +105,9 @@ func writeEnv(b *strings.Builder, run *result.Run) {
 	b.WriteString(`<section><h2>Environment</h2><div class="scroll"><table><tbody>`)
 	row := func(k, v string) { fmt.Fprintf(b, `<tr><th>%s</th><td>%s</td></tr>`, esc(k), esc(v)) }
 	row("Go", run.Env.GoVersion)
+	if run.Env.RustVersion != "" {
+		row("Rust", run.Env.RustVersion)
+	}
 	row("OS / arch", run.Env.OS+"/"+run.Env.Arch)
 	if run.Env.CPUModel != "" {
 		row("CPU", run.Env.CPUModel)
@@ -185,3 +199,14 @@ tbody th { font-weight: 500; color: var(--ink); }
 code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 12px; }
 </style>
 `
+
+// joinAnd lists names as "a, b and c".
+func joinAnd(names []string) string {
+	switch len(names) {
+	case 0:
+		return ""
+	case 1:
+		return names[0]
+	}
+	return strings.Join(names[:len(names)-1], ", ") + " and " + names[len(names)-1]
+}

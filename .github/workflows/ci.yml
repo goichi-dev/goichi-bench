@@ -60,6 +60,7 @@ jobs:
         with:
           go-version: '1.26'
           check-latest: true
+      - uses: dtolnay/rust-toolchain@stable
 
       # A shared CI runner cannot produce numbers worth publishing, but it can
       # prove the harness still works: every framework starts, answers every
@@ -87,3 +88,19 @@ jobs:
         with:
           version: latest
           install-go: false
+
+  rust:
+    name: rust
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: rustfmt
+        run: cargo fmt --check
+      - name: clippy
+        run: cargo clippy --release --locked -- -D warnings

@@ -1,5 +1,7 @@
 // Command goichi-bench measures goichi against gin, fiber, chi, echo and
-// atreugo on the same set of REST scenarios, and writes one JSON result file.
+// atreugo, and goichi-rs against axum, on the same set of REST scenarios, and
+// writes one JSON result file. The Rust frameworks are built with cargo from
+// rust/.
 //
 //	go run ./cmd/goichi-bench -out results/latest.json
 //
@@ -52,10 +54,13 @@ func main() {
 	if len(frameworks) == 0 {
 		exit(fmt.Errorf("no frameworks selected"))
 	}
+	needRust := false
 	for _, name := range frameworks {
-		if _, err := apps.Build(name); err != nil {
+		app, err := apps.Build(name)
+		if err != nil {
 			exit(err)
 		}
+		needRust = needRust || app.External != ""
 	}
 
 	serverCPUs := runtime.NumCPU() / 2
@@ -77,18 +82,27 @@ func main() {
 	}
 	defer cleanup()
 
+	var rustBin, rustVersion string
+	if needRust {
+		if rustBin, err = buildRust(); err != nil {
+			exit(err)
+		}
+		rustVersion = rustcVersion()
+	}
+
 	run := &result.Run{
 		Schema: result.Schema,
 		RunAt:  time.Now(),
 		Env: result.Env{
-			GoVersion:  runtime.Version(),
-			OS:         runtime.GOOS,
-			Arch:       runtime.GOARCH,
-			NumCPU:     runtime.NumCPU(),
-			CPUModel:   cpuModel(),
-			Versions:   frameworkVersions(),
-			ServerCPUs: serverCPUs,
-			ClientCPUs: clientCPUs,
+			GoVersion:   runtime.Version(),
+			RustVersion: rustVersion,
+			OS:          runtime.GOOS,
+			Arch:        runtime.GOARCH,
+			NumCPU:      runtime.NumCPU(),
+			CPUModel:    cpuModel(),
+			Versions:    frameworkVersions(needRust),
+			ServerCPUs:  serverCPUs,
+			ClientCPUs:  clientCPUs,
 
 			TimerPeriodNs: timerPeriodNs(),
 		},
@@ -108,7 +122,7 @@ func main() {
 
 		if doHTTP {
 			addr := "127.0.0.1:" + strconv.Itoa(*portBase+i)
-			gates, loads, err := httpPhase(worker, name, addr, serverCPUs, *repeat, loadgen.Config{
+			gates, loads, err := httpPhase(serveCommand(worker, rustBin, name, addr, serverCPUs), name, addr, *repeat, loadgen.Config{
 				Host:        addr,
 				Connections: *connections,
 				Warmup:      *warmup,
@@ -153,11 +167,22 @@ func main() {
 	}
 }
 
-// httpPhase starts one framework in a child process, checks that it answers
-// every scenario correctly, then loads it.
-func httpPhase(worker, name, addr string, cpus, repeat int, base loadgen.Config) ([]result.Gate, []result.HTTP, error) {
+// serveCommand returns the child process that serves one framework. Go
+// frameworks get cpus as GOMAXPROCS; Rust frameworks get the same number of
+// tokio worker threads.
+func serveCommand(worker, rustBin, name, addr string, cpus int) *exec.Cmd {
+	app, _ := apps.Build(name)
+	if app.External != "" {
+		return exec.Command(rustBin, "-framework", name, "-addr", addr, "-threads", strconv.Itoa(cpus))
+	}
 	cmd := exec.Command(worker, "-framework", name, "-phase", "serve", "-addr", addr)
 	cmd.Env = append(os.Environ(), "GOMAXPROCS="+strconv.Itoa(cpus))
+	return cmd
+}
+
+// httpPhase starts one framework in a child process, checks that it answers
+// every scenario correctly, then loads it.
+func httpPhase(cmd *exec.Cmd, name, addr string, repeat int, base loadgen.Config) ([]result.Gate, []result.HTTP, error) {
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	if err := cmd.Start(); err != nil {
@@ -362,9 +387,59 @@ func buildWorker() (path string, cleanup func(), err error) {
 	return path, cleanup, nil
 }
 
+// buildRust compiles the Rust frameworks' server from rust/ with the committed
+// lock file, and returns the path of the binary.
+func buildRust() (string, error) {
+	cmd := exec.Command("cargo", "build", "--release", "--locked", "--manifest-path", filepath.Join("rust", "Cargo.toml"))
+	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	if err := cmd.Run(); err != nil {
+		return "", fmt.Errorf("building %s: %w", apps.RustBinary, err)
+	}
+	path := filepath.Join("rust", "target", "release", apps.RustBinary)
+	if runtime.GOOS == "windows" {
+		path += ".exe"
+	}
+	return filepath.Abs(path)
+}
+
+func rustcVersion() string {
+	out, err := exec.Command("rustc", "--version").Output()
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(string(out))
+}
+
+// rustVersions reads the measured Rust crates' versions from rust/Cargo.lock.
+// A crate taken from git carries the short commit it is pinned to.
+func rustVersions(out map[string]string) {
+	b, err := os.ReadFile(filepath.Join("rust", "Cargo.lock"))
+	if err != nil {
+		return
+	}
+	want := map[string]string{"goichi": "goichi-rs", "axum": "axum"}
+	for block := range strings.SplitSeq(string(b), "[[package]]") {
+		fields := map[string]string{}
+		for line := range strings.SplitSeq(block, "\n") {
+			if k, v, ok := strings.Cut(strings.TrimSpace(line), " = "); ok {
+				fields[k] = strings.Trim(v, `"`)
+			}
+		}
+		name, ok := want[fields["name"]]
+		if !ok {
+			continue
+		}
+		version := fields["version"]
+		if _, commit, ok := strings.Cut(fields["source"], "#"); ok && len(commit) >= 7 {
+			version += " (git " + commit[:7] + ")"
+		}
+		out[name] = version
+	}
+}
+
 // frameworkVersions reads the module versions this binary was built with, so
 // the report always names the exact versions that were measured.
-func frameworkVersions() map[string]string {
+func frameworkVersions(withRust bool) map[string]string {
 	want := map[string]string{
 		"github.com/goichi-dev/goichi":   "goichi",
 		"github.com/gin-gonic/gin":       "gin",
@@ -374,6 +449,9 @@ func frameworkVersions() map[string]string {
 		"github.com/savsgio/atreugo/v11": "atreugo",
 	}
 	out := map[string]string{}
+	if withRust {
+		rustVersions(out)
+	}
 	info, ok := debug.ReadBuildInfo()
 	if !ok {
 		return out
