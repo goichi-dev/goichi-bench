@@ -1,0 +1,18 @@
+[package]
+name = "bench-rs"
+version = "0.0.0"
+edition = "2024"
+publish = false
+description = "Serves the goichi-bench REST scenarios with goichi-rs or axum"
+license = "MIT"
+
+[dependencies]
+axum = { version = "0.8.9", default-features = false, features = ["http1", "http2", "json", "tokio"] }
+goichi = { git = "https://github.com/goichi-dev/goichi-rs", rev = "1038f22554d80c8ec60c7d6b6cf2d584b13cd222" }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "net"] }
+
+[profile.release]
+codegen-units = 1
+lto = "thin"

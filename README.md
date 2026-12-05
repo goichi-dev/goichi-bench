@@ -3,7 +3,8 @@
 REST benchmark for [goichi](https://github.com/goichi-dev/goichi), measured
 against **gin**, **fiber**, **chi**, **echo** and **atreugo** on identical
 routes — and the regression gate that says whether a change to goichi cost
-anything.
+anything. Its Rust counterpart, [goichi-rs](https://github.com/goichi-dev/goichi-rs),
+is measured on the same routes against **axum**.
 
 This repository exists because a framework that calls itself high-performance
 owes the reader numbers, and because the numbers have to be reproducible by
@@ -272,6 +273,22 @@ Useful flags:
 
 The run exits non-zero if any framework fails the correctness gate.
 
+### The Rust frameworks
+
+`goichi-rs` and `axum` are served by one Cargo binary in `rust/`, which the
+orchestrator builds with `cargo build --release --locked` whenever either is
+selected — so a run that includes them needs a Rust toolchain (1.89 or newer)
+on the PATH. Leave them out with `-frameworks` to measure the Go frameworks
+alone.
+
+They go through the same correctness gate and the same load generator as the
+Go frameworks, and get as many tokio worker threads as a Go server gets
+`GOMAXPROCS`. They have no in-process figures: those time a Go handler inside
+the Go runtime, so the Rust frameworks are reported `n/a` there. goichi-rs is
+pinned to a git commit in `rust/Cargo.toml` until it is published; goichi-rs
+installs security headers on every response by default, as goichi does, while
+axum installs no middleware.
+
 ## The regression gate
 
 Record a baseline, change goichi, measure again, and let the exit code decide:
@@ -376,6 +393,7 @@ cmd/report         result JSON -> SVG charts + HTML report
 cmd/compare        two result JSONs -> regression verdict
 cmd/worker         serves, or measures, exactly one framework (spawned)
 internal/apps      one REST application per framework, identical routes
+rust/              the same routes on goichi-rs and axum (one Cargo binary)
 internal/loadgen   HTTP load generator and latency histogram
 internal/micro     in-process measurement
 internal/procstat  another process's CPU time

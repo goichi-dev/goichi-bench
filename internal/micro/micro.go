@@ -41,6 +41,9 @@ func Run(app *apps.App, sc apps.Scenario) result.Micro {
 		fill(&out, benchFastHTTP(app.FastHTTP, sc))
 	default:
 		out.Note = "no in-process handler exposed by the framework"
+		if app.External != "" {
+			out.Note = "runs outside the Go runtime; measured over HTTP only"
+		}
 	}
 	return out
 }
