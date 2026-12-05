@@ -43,9 +43,16 @@ type App struct {
 // true, so the in-process phase never opens a socket.
 type Builder func() *App
 
-var builders = map[string]Builder{}
+var (
+	builders = map[string]Builder{}
+	variants = map[string]Builder{}
+)
 
 func register(name string, b Builder) { builders[name] = b }
+
+// registerVariant adds a configuration of a framework that is measured only
+// when named with -frameworks, never in the default run.
+func registerVariant(name string, b Builder) { variants[name] = b }
 
 // Names returns every registered framework name, in a stable order.
 func Names() []string {
@@ -60,6 +67,9 @@ func Names() []string {
 // Build returns the application for one framework.
 func Build(name string) (*App, error) {
 	b, ok := builders[name]
+	if !ok {
+		b, ok = variants[name]
+	}
 	if !ok {
 		return nil, fmt.Errorf("unknown framework %q (have %v)", name, Names())
 	}
