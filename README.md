@@ -80,6 +80,61 @@ after the network path stops:
 | echo | 24.0 | 25.8 | 35.2 |
 | chi | 24.9 | 27.6 | 35.2 |
 
+### Go and Rust: goichi, goichi-rs and axum
+
+goichi-rs, the experimental Rust counterpart of goichi, measured on the same
+host and the same routes against axum 0.8.9 and goichi v0.6.0 (Go). Each server
+gets two cores: `GOMAXPROCS=2` for Go, two tokio worker threads for Rust.
+goichi-rs installs the same security headers on every response that goichi does;
+axum installs no middleware. rustc 1.100.1, Rust built with `lto = "thin"` and
+`codegen-units = 1`. The three were measured four times on 2026-12-05 in a
+different order each round:
+[`results/ab-go-rust-c4b5074/`](results/ab-go-rust-c4b5074/). The figures are
+the median of the rounds.
+
+| scenario | req/s goichi | req/s goichi-rs | req/s axum | µs CPU/req goichi | goichi-rs | axum |
+|---|---|---|---|---|---|---|
+| `static` | 95,888 | 112,538 | 119,457 | 14.0 | 12.6 | 12.1 |
+| `param` | 91,217 | 99,472 | 98,686 | 14.9 | 13.3 | 13.3 |
+| `params3` | 88,546 | 91,817 | 85,717 | 15.4 | 14.3 | 15.6 |
+| `json` | 87,800 | 100,864 | 97,157 | 15.9 | 13.2 | 13.5 |
+| `post` | 75,898 | 85,383 | 81,367 | 18.8 | 15.6 | 17.0 |
+| `many` | 88,371 | 94,145 | 94,722 | 15.4 | 13.8 | 13.8 |
+
+goichi-rs spends 7–17% less server CPU per request than goichi on every
+scenario. Against axum it is level on `param`, `json` and `many`, ahead on
+`params3` (−8%) and `post` (−8%), and behind on `static` (+4%). Across the
+rounds the CPU figures of a framework moved by at most 4.9% (goichi-rs), 6.5%
+(goichi) and 8.0% (axum), so differences of a few percent between goichi-rs
+and axum are ties. goichi-rs has no in-process figures: those time a handler
+inside the Go runtime.
+
+Round 4 measured goichi-rs last, and a video render started on the host in the
+middle of it (load average 227): from `param` on, its throughput halved and its
+server used under one core. Those goichi-rs figures are excluded; round 4 of
+goichi and axum finished before the render started and is kept.
+
+**What the router change did.** The first run on this host, with every
+framework in one run, used goichi-rs `1038f22`:
+[`results/r640-go-vs-rust-1038f22.json`](results/r640-go-vs-rust-1038f22.json).
+It put goichi-rs 6% behind axum on `many` and behind goichi on `params3`.
+goichi-rs `c4b5074` finds a literal path segment by binary search instead of
+scanning its siblings, walks the path without collecting its segments, and
+copies a parameter value once. axum, unchanged between the two runs, also
+moved by 2–4%, so goichi-rs is compared against axum before and after:
+
+| µs server CPU/req | goichi-rs `1038f22` | goichi-rs `c4b5074` | | against axum, before | after |
+|---|---|---|---|---|---|
+| `params3` | 16.5 | 14.3 | **−13.4%** | +1.0% | **−8.4%** |
+| `many` | 15.2 | 13.8 | **−9.1%** | +6.1% | **−0.2%** |
+| `json` | 13.9 | 13.2 | −5.5% | +3.3% | −2.3% |
+| `param` | 13.9 | 13.3 | −4.3% | +1.3% | −0.2% |
+| `post` | 16.1 | 15.6 | −3.1% | −7.0% | −8.2% |
+| `static` | 12.8 | 12.6 | −1.4% | +2.0% | +3.7% |
+
+The two scenarios the change was aimed at moved by 9 points (`params3`) and 6
+points (`many`) against axum; the other four stayed within the noise.
+
 ### What v0.6.0 changed
 
 v0.6.0 reuses each request's `Context` and keeps the path parameters in a
@@ -288,6 +343,11 @@ the Go runtime, so the Rust frameworks are reported `n/a` there. goichi-rs is
 pinned to a git commit in `rust/Cargo.toml` until it is published; goichi-rs
 installs security headers on every response by default, as goichi does, while
 axum installs no middleware.
+
+The Rust build needs a C linker. On a host without one (and without root), a
+[zig](https://ziglang.org) tarball works: put a `cc` script that runs
+`zig cc "$@"` first on the PATH. The binary still links against the host's
+glibc.
 
 ## The regression gate
 
