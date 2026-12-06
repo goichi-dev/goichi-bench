@@ -41,7 +41,9 @@ Measured 2026-11-26 on a Linux server, Rocky Linux 10.2: a dual Xeon Gold 6138
 with `taskset` to four physical cores on one NUMA node, two for the server and
 two for the load generator. Go 1.26.4. goichi v0.6.0, fiber v3.4.0, gin v1.12.0,
 echo v4.15.4, chi v5.3.1, atreugo v11.13.2. Raw run:
-[`results/r640-v0.6.0.json`](results/r640-v0.6.0.json).
+[`results/r640-v0.6.0.json`](results/r640-v0.6.0.json). The repo now pins
+goichi v0.6.1, which cuts goichi's server CPU per request by 8–12%; that change
+was measured on its own, see [What v0.6.1 changed](#what-v061-changed).
 
 ![HTTP throughput](docs/throughput.svg)
 
@@ -110,7 +112,8 @@ mean of the two runs:
 - **The timeouts cost about 1.5 µs per request (≈10%).** With them set,
   fasthttp moves a socket deadline about three times per request; fiber sets
   no timeouts by default and so pays nothing, at the price of no protection
-  against slow clients.
+  against slow clients. goichi v0.6.1 keeps the timeouts and removes almost all
+  of this cost; see [What v0.6.1 changed](#what-v061-changed).
 - **`SecurityHeaders` costs about 1.0 µs (6–8%).** Six headers, one of them a
   120-byte `Content-Security-Policy`, are set on every response
   (560–680 ns in process) and then written. `Recover` costs a few nanoseconds;
@@ -180,6 +183,42 @@ moved by 2–4%, so goichi-rs is compared against axum before and after:
 
 The two scenarios the change was aimed at moved by 9 points (`params3`) and 6
 points (`many`) against axum; the other four stayed within the noise.
+
+### What v0.6.1 changed
+
+v0.6.1 stops handing the read, write and idle timeouts to fasthttp, which moved
+a socket deadline around every read and write. A wrapper around the listener
+enforces them instead, from one goroutine that checks the open connections
+periodically. v0.6.0 and v0.6.1 were measured alternately, twice each, on
+2026-12-07 on the host above, against `gx-notimeout` (goichi with no timeouts)
+and fiber as the control:
+[`results/ab-v0.6.0-v0.6.1/`](results/ab-v0.6.0-v0.6.1/). The figures are the
+mean of the two runs of each. The v0.6.1 runs were built, before the tag
+existed, from goichi's working tree through a `replace` directive, so their
+result files record the goichi version as `v0.6.0`. That tree differs from the
+v0.6.1 tag in one line: the tag restarts the write timeout on every write, the
+measured tree once per response. Every response in these scenarios is written
+in one write, so both take the same path here.
+
+| scenario | v0.6.0 | v0.6.1 | | µs server CPU/req | | `gx-notimeout` CPU/req |
+|---|---|---|---|---|---|---|
+| `static` | 95,570 | 99,294 | +3.9% | 14.2 → 12.7 | **−10.6%** | 12.5 |
+| `param` | 91,656 | 100,200 | +9.3% | 15.0 → 13.3 | **−11.3%** | 13.4 |
+| `params3` | 86,144 | 94,994 | +10.3% | 16.0 → 14.1 | **−11.9%** | 13.9 |
+| `json` | 85,952 | 93,302 | +8.6% | 16.2 → 14.5 | **−10.2%** | 14.4 |
+| `post` | 79,166 | 84,295 | +6.5% | 18.3 → 16.8 | **−7.9%** | 16.6 |
+| `many` | 89,480 | 99,064 | +10.7% | 15.3 → 13.6 | **−11.4%** | 13.5 |
+
+The controls' server CPU per request moved by at most 2.9% between the v0.6.0
+and v0.6.1 rounds, so goichi's 8–12% drop is the change: about 1.5 µs per
+request, which leaves goichi within 2% of `gx-notimeout`. The timeouts now cost
+almost nothing. Throughput moved less cleanly: the controls gained up to 4.6%
+between the same rounds, so the `static` and `post` gains are partly drift,
+while the 8.6–10.7% gains on the other four are not.
+
+```bash
+go run ./cmd/compare -base results/ab-v0.6.0-v0.6.1/v0.6.0-1.json -new results/ab-v0.6.0-v0.6.1/v0.6.1-1.json
+```
 
 ### What v0.6.0 changed
 
