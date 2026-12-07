@@ -39,7 +39,16 @@ Two phases produce two kinds of number:
 Measured 2026-11-26 on a Linux server, Rocky Linux 10.2: a dual Xeon Gold 6138
 (2 × 20 cores, 80 threads) with the governor at `performance`. The run was pinned
 with `taskset` to four physical cores on one NUMA node, two for the server and
-two for the load generator. Go 1.26.4. goichi v0.6.0, fiber v3.4.0, gin v1.12.0,
+two for the load generator (`GOMAXPROCS=2` each). Every HTTP scenario ran over
+loopback with 64 concurrent connections: a 2 s warm-up that is discarded, then a
+5 s measured window, three times, keeping the median. These are the tool's
+defaults, and every published run on this host used them:
+
+```bash
+taskset -c 33,35,37,39 go run ./cmd/goichi-bench -out results/latest.json
+```
+
+Go 1.26.4. goichi v0.6.0, fiber v3.4.0, gin v1.12.0,
 echo v4.15.4, chi v5.3.1, atreugo v11.13.2. Raw run:
 [`results/r640-v0.6.0.json`](results/r640-v0.6.0.json). The repo now pins
 goichi v0.6.1, which cuts goichi's server CPU per request by 8–12%; that change
