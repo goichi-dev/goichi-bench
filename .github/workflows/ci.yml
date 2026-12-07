@@ -56,9 +56,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Laravel for Go needs Go 1.27, and a run builds every Go framework with
+      # one Go, so the smoke run uses 1.27.
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.26'
+          go-version: '1.27'
           check-latest: true
       - uses: dtolnay/rust-toolchain@stable
 
@@ -69,6 +71,7 @@ jobs:
       - name: benchmark harness runs and every framework passes the gate
         run: |
           go run ./cmd/goichi-bench \
+            -frameworks atreugo,fiber,goichi,gin,laravel,laravel-bare,echo,chi,goichi-rs,axum \
             -duration 300ms -warmup 100ms -repeat 1 \
             -benchtime 50ms -connections 8 \
             -out "${RUNNER_TEMP}/ci.json"
@@ -88,6 +91,30 @@ jobs:
         with:
           version: latest
           install-go: false
+
+  laravel:
+    name: laravel
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: laravel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27'
+          check-latest: true
+          cache-dependency-path: laravel/go.sum
+      - name: gofmt
+        run: test -z "$(gofmt -l .)"
+      - name: go mod tidy is clean
+        run: |
+          go mod tidy
+          git diff --exit-code -- go.mod go.sum
+      - name: go mod verify
+        run: go mod verify
+      - name: vet
+        run: go vet ./...
 
   rust:
     name: rust

@@ -50,14 +50,19 @@ var (
 
 func register(name string, b Builder) { builders[name] = b }
 
-// registerVariant adds a configuration of a framework that is measured only
-// when named with -frameworks, never in the default run.
+// registerVariant adds a framework, or a configuration of one, that is measured
+// only when named with -frameworks, never in the default run.
 func registerVariant(name string, b Builder) { variants[name] = b }
 
-// Names returns every registered framework name, in a stable order.
-func Names() []string {
-	out := make([]string, 0, len(builders))
-	for name := range builders {
+// Names returns the frameworks of the default run, in a stable order.
+func Names() []string { return sortedNames(builders) }
+
+// Variants returns the frameworks measured only when named, in a stable order.
+func Variants() []string { return sortedNames(variants) }
+
+func sortedNames(m map[string]Builder) []string {
+	out := make([]string, 0, len(m))
+	for name := range m {
 		out = append(out, name)
 	}
 	sort.Strings(out)
@@ -71,7 +76,7 @@ func Build(name string) (*App, error) {
 		b, ok = variants[name]
 	}
 	if !ok {
-		return nil, fmt.Errorf("unknown framework %q (have %v)", name, Names())
+		return nil, fmt.Errorf("unknown framework %q (have %v, and when named %v)", name, Names(), Variants())
 	}
 	return b(), nil
 }
