@@ -37,7 +37,8 @@ Two phases produce two kinds of number:
 ## Results
 
 Measured 2026-11-26 on a Linux server, Rocky Linux 10.2: a dual Xeon Gold 6138
-(2 × 20 cores, 80 threads) with the governor at `performance`. The run was pinned
+(2 × 20 cores, 80 threads) and 256 GB of RAM (128 GB per NUMA node), with the
+governor at `performance`. The run was pinned
 with `taskset` to four physical cores on one NUMA node, two for the server and
 two for the load generator (`GOMAXPROCS=2` each). Every HTTP scenario ran over
 loopback with 64 concurrent connections: a 2 s warm-up that is discarded, then a
