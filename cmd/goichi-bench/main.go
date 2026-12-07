@@ -1,7 +1,8 @@
-// Command goichi-bench measures goichi against gin, fiber, chi, echo and
-// atreugo, and goichi-rs against axum, on the same set of REST scenarios, and
-// writes one JSON result file. The Rust frameworks are built with cargo from
-// rust/.
+// Command goichi-bench measures goichi against fiber, atreugo, gin and Laravel
+// for Go on the same set of REST scenarios, and writes one JSON result file.
+// echo, chi, the Rust frameworks goichi-rs and axum, and the variants are
+// measured when named with -frameworks. The Rust frameworks are built with
+// cargo from rust/, Laravel for Go with go from laravel/, which needs Go 1.27.
 //
 //	go run ./cmd/goichi-bench -out results/latest.json
 //
@@ -54,13 +55,15 @@ func main() {
 	if len(frameworks) == 0 {
 		exit(fmt.Errorf("no frameworks selected"))
 	}
-	needRust := false
+	externals := map[string]string{}
 	for _, name := range frameworks {
 		app, err := apps.Build(name)
 		if err != nil {
 			exit(err)
 		}
-		needRust = needRust || app.External != ""
+		if app.External != "" {
+			externals[app.External] = ""
+		}
 	}
 
 	serverCPUs := runtime.NumCPU() / 2
@@ -82,11 +85,15 @@ func main() {
 	}
 	defer cleanup()
 
-	var rustBin, rustVersion string
-	if needRust {
-		if rustBin, err = buildRust(); err != nil {
+	var rustVersion string
+	for bin := range externals {
+		path, err := buildExternal(bin, filepath.Dir(worker))
+		if err != nil {
 			exit(err)
 		}
+		externals[bin] = path
+	}
+	if _, ok := externals[apps.RustBinary]; ok {
 		rustVersion = rustcVersion()
 	}
 
@@ -100,7 +107,7 @@ func main() {
 			Arch:        runtime.GOARCH,
 			NumCPU:      runtime.NumCPU(),
 			CPUModel:    cpuModel(),
-			Versions:    frameworkVersions(needRust),
+			Versions:    frameworkVersions(externals),
 			ServerCPUs:  serverCPUs,
 			ClientCPUs:  clientCPUs,
 
@@ -122,7 +129,7 @@ func main() {
 
 		if doHTTP {
 			addr := "127.0.0.1:" + strconv.Itoa(*portBase+i)
-			gates, loads, err := httpPhase(serveCommand(worker, rustBin, name, addr, serverCPUs), name, addr, *repeat, loadgen.Config{
+			gates, loads, err := httpPhase(serveCommand(worker, externals, name, addr, serverCPUs), name, addr, *repeat, loadgen.Config{
 				Host:        addr,
 				Connections: *connections,
 				Warmup:      *warmup,
@@ -168,12 +175,13 @@ func main() {
 }
 
 // serveCommand returns the child process that serves one framework. Go
-// frameworks get cpus as GOMAXPROCS; Rust frameworks get the same number of
-// tokio worker threads.
-func serveCommand(worker, rustBin, name, addr string, cpus int) *exec.Cmd {
+// frameworks get cpus as GOMAXPROCS; a framework served by an external binary
+// gets the same number as -threads: tokio worker threads for the Rust
+// frameworks, GOMAXPROCS for Laravel for Go.
+func serveCommand(worker string, externals map[string]string, name, addr string, cpus int) *exec.Cmd {
 	app, _ := apps.Build(name)
 	if app.External != "" {
-		return exec.Command(rustBin, "-framework", name, "-addr", addr, "-threads", strconv.Itoa(cpus))
+		return exec.Command(externals[app.External], "-framework", name, "-addr", addr, "-threads", strconv.Itoa(cpus))
 	}
 	cmd := exec.Command(worker, "-framework", name, "-phase", "serve", "-addr", addr)
 	cmd.Env = append(os.Environ(), "GOMAXPROCS="+strconv.Itoa(cpus))
@@ -379,12 +387,66 @@ func buildWorker() (path string, cleanup func(), err error) {
 		path += ".exe"
 	}
 	cmd := exec.Command("go", "build", "-o", path, "./cmd/worker")
+	cmd.Env = localToolchain()
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if err := cmd.Run(); err != nil {
 		cleanup()
 		return "", func() {}, fmt.Errorf("building worker: %w", err)
 	}
 	return path, cleanup, nil
+}
+
+// localToolchain is the environment of every go build in a run. It stops the
+// go command from switching to another toolchain for a module that asks for a
+// newer Go, so every Go framework in a run is built by the same Go: the one
+// that runs the orchestrator. A module that needs a newer Go fails to build
+// instead.
+func localToolchain() []string { return append(os.Environ(), "GOTOOLCHAIN=local") }
+
+// buildExternal builds the binary outside this module that serves some
+// frameworks, and returns its path. dir receives binaries built by go.
+func buildExternal(bin, dir string) (string, error) {
+	switch bin {
+	case apps.RustBinary:
+		return buildRust()
+	case apps.LaravelBinary:
+		return buildLaravel(dir)
+	}
+	return "", fmt.Errorf("no build for %s", bin)
+}
+
+// buildLaravel compiles Laravel for Go's server from the laravel/ module into
+// dir, with the same Go as the rest of the run.
+func buildLaravel(dir string) (string, error) {
+	path := filepath.Join(dir, apps.LaravelBinary)
+	if runtime.GOOS == "windows" {
+		path += ".exe"
+	}
+	cmd := exec.Command("go", "-C", "laravel", "build", "-o", path, ".")
+	cmd.Env = localToolchain()
+	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	if err := cmd.Run(); err != nil {
+		return "", fmt.Errorf("building %s (it needs the Go that laravel/go.mod names, run as %s): %w", apps.LaravelBinary, runtime.Version(), err)
+	}
+	return path, nil
+}
+
+// laravelVersion reads the measured Laravel for Go version from laravel/go.mod.
+func laravelVersion() string {
+	b, err := os.ReadFile(filepath.Join("laravel", "go.mod"))
+	if err != nil {
+		return ""
+	}
+	for line := range strings.SplitSeq(string(b), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) >= 2 && fields[0] == "require" {
+			fields = fields[1:]
+		}
+		if len(fields) >= 2 && fields[0] == "go.laravel.com" {
+			return fields[1]
+		}
+	}
+	return ""
 }
 
 // buildRust compiles the Rust frameworks' server from rust/ with the committed
@@ -439,7 +501,7 @@ func rustVersions(out map[string]string) {
 
 // frameworkVersions reads the module versions this binary was built with, so
 // the report always names the exact versions that were measured.
-func frameworkVersions(withRust bool) map[string]string {
+func frameworkVersions(externals map[string]string) map[string]string {
 	want := map[string]string{
 		"github.com/goichi-dev/goichi":   "goichi",
 		"github.com/gin-gonic/gin":       "gin",
@@ -449,8 +511,13 @@ func frameworkVersions(withRust bool) map[string]string {
 		"github.com/savsgio/atreugo/v11": "atreugo",
 	}
 	out := map[string]string{}
-	if withRust {
+	if _, ok := externals[apps.RustBinary]; ok {
 		rustVersions(out)
+	}
+	if _, ok := externals[apps.LaravelBinary]; ok {
+		if v := laravelVersion(); v != "" {
+			out["laravel"] = v
+		}
 	}
 	info, ok := debug.ReadBuildInfo()
 	if !ok {

@@ -7,7 +7,7 @@ import (
 	"github.com/go-chi/chi/v5"
 )
 
-func init() { register("chi", buildChi) }
+func init() { registerVariant("chi", buildChi) }
 
 func buildChi() *App {
 	r := chi.NewRouter()

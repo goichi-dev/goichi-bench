@@ -6,7 +6,7 @@ import (
 	"github.com/labstack/echo/v4"
 )
 
-func init() { register("echo", buildEcho) }
+func init() { registerVariant("echo", buildEcho) }
 
 func buildEcho() *App {
 	e := echo.New()
