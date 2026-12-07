@@ -47,39 +47,41 @@ loopback with 64 concurrent connections: a 2 s warm-up that is discarded, then a
 defaults, and every published run on this host used them:
 
 ```bash
-taskset -c 33,35,37,39 go run ./cmd/goichi-bench -frameworks atreugo,fiber,goichi,gin,echo,chi -out results/latest.json
+taskset -c 33,35,37,39 go run ./cmd/goichi-bench -frameworks atreugo,fiber,goichi,gin,laravel,laravel-bare -out results/latest.json
 ```
 
-Go 1.26.4. goichi v0.7.0, fiber v3.4.0, gin v1.12.0,
-echo v4.15.4, chi v5.3.1, atreugo v11.13.2, all three fasthttp frameworks on
-fasthttp v1.81.0. Raw run:
-[`results/r640-v0.7.0.json`](results/r640-v0.7.0.json). The previous headline,
-goichi v0.6.0 on fasthttp v1.80.0, is
-[`results/r640-v0.6.0.json`](results/r640-v0.6.0.json); see
-[What v0.6.1 and v0.7.0 changed](#what-v061-and-v070-changed-together).
+Go 1.27.3 for every framework. goichi v0.7.0, fiber v3.4.0, atreugo v11.13.2
+(all three on fasthttp v1.81.0), gin v1.12.0, Laravel for Go v0.2.0. Raw run:
+[`results/r640-go1.27-v0.7.0.json`](results/r640-go1.27-v0.7.0.json). The
+same frameworks without Laravel, plus echo and chi, measured an hour earlier on
+Go 1.26.4, are in [`results/r640-v0.7.0.json`](results/r640-v0.7.0.json); see
+[Go 1.26 to Go 1.27](#go-126-to-go-127) for why the two are not compared as if
+only the frameworks differed.
 
 ![HTTP throughput](docs/throughput.svg)
 
 Requests per second, median of three measured windows, every framework passing
-the correctness gate with zero errors:
+the correctness gate with zero errors (`laravel-bare` is Laravel for Go with no
+middleware; see [Laravel for Go](#laravel-for-go)):
 
-| scenario | atreugo | fiber | goichi | gin | echo | chi |
+| scenario | atreugo | fiber | goichi | gin | laravel | laravel-bare |
 |---|---|---|---|---|---|---|
-| `static` | 102,955 | 99,119 | **100,885** | 68,256 | 67,848 | 65,831 |
-| `param` | 104,246 | 98,403 | **92,813** | 66,401 | 64,719 | 62,239 |
-| `params3` | 96,941 | 92,252 | **93,297** | 65,023 | 63,811 | 60,457 |
-| `json` | 96,974 | 90,061 | **92,298** | 62,984 | 62,145 | 61,235 |
-| `post` | 75,575 | 75,213 | **75,418** | 49,764 | 49,140 | 49,528 |
-| `many` | 100,970 | 83,510 | **86,616** | 65,849 | 64,522 | 61,947 |
+| `static` | 104,450 | 101,710 | **107,076** | 66,677 | 28,322 | 36,064 |
+| `param` | 96,447 | 98,686 | **99,521** | 61,936 | 25,824 | 32,368 |
+| `params3` | 88,602 | 94,122 | **95,332** | 60,482 | 25,541 | 31,851 |
+| `json` | 88,003 | 89,239 | **93,350** | 57,713 | 25,119 | 31,274 |
+| `post` | 82,361 | 81,537 | **86,200** | 49,735 | 16,885 | 20,102 |
+| `many` | 97,373 | 85,899 | **97,925** | 61,645 | 24,845 | 32,128 |
 
-The frameworks separate into two groups, and the split is the HTTP stack rather
-than the router: atreugo, fiber and goichi sit on fasthttp, gin, echo and chi
-sit on `net/http`. goichi is 32–54% above the `net/http` routers on every
-scenario — a lead that belongs mostly to fasthttp, not to goichi's router.
-Within the fasthttp group goichi now runs level with fiber: 0.3–3.7% ahead on
-five scenarios, which is inside the run-to-run drift measured below, so those
-are ties, and 5.7% behind on `param`. atreugo stays ahead of both on every
-scenario but `post`.
+The frameworks separate by HTTP stack first: atreugo, fiber and goichi sit on
+fasthttp, gin and Laravel for Go on `net/http`. Within the fasthttp group goichi
+serves the most requests on all six scenarios for the first time. Against
+fiber it is 0.8% and 1.3% ahead on `param` and `params3`, which is inside the
+run-to-run drift measured below, so those are ties; it is 4.6–5.7% ahead on
+`static`, `json` and `post`, and 14.0% ahead on `many`, the 150-route table.
+Against atreugo it is level on `many` and `static` and 3–8% ahead on the rest.
+goichi is 58–73% above gin, a lead that belongs mostly to fasthttp, and 3.7–5.1
+times Laravel for Go.
 
 ![Server CPU per request](docs/server-cpu.svg)
 
@@ -87,21 +89,70 @@ Throughput on loopback is bounded by the socket as much as by the framework, so
 the server's own CPU time per request is the figure that keeps separating them
 after the network path stops:
 
-| µs of server CPU per request | `static` | `params3` | `post` |
-|---|---|---|---|
-| atreugo | 11.5 | 13.9 | 19.1 |
-| fiber | 11.7 | 14.0 | 19.8 |
-| **goichi** | **12.8** | **14.2** | **18.2** |
-| gin | 24.3 | 26.0 | 35.2 |
-| echo | 24.5 | 26.5 | 35.6 |
-| chi | 25.5 | 28.1 | 35.4 |
+| µs of server CPU per request | `static` | `param` | `params3` | `json` | `post` | `many` |
+|---|---|---|---|---|---|---|
+| atreugo | 11.3 | 13.5 | 15.0 | 15.3 | 16.9 | 13.7 |
+| fiber | 11.4 | 13.4 | 14.5 | 15.6 | 17.9 | 16.5 |
+| **goichi** | **12.5** | **13.5** | **14.1** | **14.4** | **16.3** | **13.8** |
+| gin | 24.9 | 27.2 | 28.1 | 29.4 | 35.1 | 27.2 |
+| laravel | 64.6 | 71.2 | 71.9 | 73.1 | 110.8 | 74.2 |
+| laravel-bare | 49.7 | 55.7 | 56.7 | 57.9 | 92.5 | 56.2 |
 
-goichi costs about 1 µs more than fiber on `static`, the same on `params3`, and
-1.6 µs less on `post`.
+goichi uses the least CPU per request on `params3`, `json` and `post`, matches
+fiber and atreugo on `param` and atreugo on `many`, and still costs about 1 µs
+more than both on `static`.
+
+### What Laravel for Go costs
+
+Laravel for Go v0.2.0, as an API application with its default middleware, uses
+2.2–3.2 times gin's CPU per request, and serves 56–66% fewer requests. Without
+any middleware (`laravel-bare`) it still uses twice gin's CPU. These figures
+were checked before they were published, because they are far from gin's
+although both sit on `net/http`:
+
+- Every response passes the same correctness gate, and the server reuses
+  connections (keep-alive), so the load is the same shape as for every other
+  framework.
+- The server runs no background work: idle, it used no CPU over ten seconds,
+  so nothing outside the requests is billed to them.
+- A CPU profile of the default stack puts close to half of its request cost in
+  `PreventRequestsDuringMaintenance`, which checks for a maintenance file on
+  disk on every request, as Laravel does in PHP. That is the framework's
+  default, so it is counted.
+- Without middleware, each request still builds several contexts, a timer for
+  the route timeout and a wrapped request and response, dozens of allocations
+  where gin makes one. Under 64 concurrent connections on two cores the garbage
+  collector pays for that, which in-process timing of one request at a time
+  shows much less of.
+
+Laravel for Go is a beta, and the gap describes v0.2.0, not the project's
+future.
+
+### Go 1.26 to Go 1.27
+
+The run above and the Go 1.26.4 run in
+[`results/r640-v0.7.0.json`](results/r640-v0.7.0.json) measured the same
+versions of atreugo, fiber, goichi and gin an hour apart on the same host, so
+the difference between them is mostly the toolchain. It did not move every
+framework the same way. Server CPU per request, Go 1.27.3 against Go 1.26.4:
+
+| | `static` | `param` | `params3` | `json` | `post` | `many` |
+|---|---|---|---|---|---|---|
+| atreugo | −1.0% | +6.4% | +8.0% | +10.6% | −11.3% | +6.6% |
+| fiber | −2.7% | +3.0% | +3.2% | +6.1% | −9.6% | 0.0% |
+| goichi | −2.3% | −2.1% | −0.7% | −0.9% | −10.1% | −4.3% |
+| gin | +2.5% | +7.2% | +7.9% | +9.1% | −0.2% | +6.3% |
+
+The same toolchain made one framework 11% cheaper on a scenario and another 11%
+dearer on the next, which is why every framework in a run is built by the same
+Go. Part of goichi's lead over fiber and atreugo in the tables above appeared
+with Go 1.27: on Go 1.26.4 the three were level. These are two runs, one per
+toolchain, so differences of a few percent between them are within drift.
 
 ### What v0.6.1 and v0.7.0 changed together
 
-Between the v0.6.0 headline (2026-11-26) and this one, goichi gained the
+Between the v0.6.0 headline (2026-11-26) and the Go 1.26.4 run of v0.7.0
+([`results/r640-v0.7.0.json`](results/r640-v0.7.0.json), same toolchain), goichi gained the
 listener timeouts of v0.6.1 and the slimmer `SecurityHeaders` of v0.7.0, and
 every fasthttp framework moved from fasthttp v1.80.0 to v1.81.0. goichi's
 server CPU per request fell 5.9–8.2% on five scenarios. Over the same twelve
@@ -111,9 +162,21 @@ is goichi's own and the true gain is somewhat larger than the raw figure.
 
 `post` is the exception: goichi +2.6%, atreugo +7.4%, fiber +5.7%, with p99
 roughly doubling for goichi and atreugo. It moved for all three fasthttp
-frameworks at once, which points at the host or at fasthttp v1.81.0 rather
-than at goichi; it has not been isolated. goichi's `many` came back with a
-13.4% spread, so its p99 jump is not a finding either.
+frameworks at once, so fasthttp v1.81.0 was measured against v1.80.0 on its
+own: the same build otherwise, alternated twice each with gin as the control,
+on 2026-12-07 with Go 1.26.4
+([`results/ab-fasthttp-v1.80.0-v1.81.0/`](results/ab-fasthttp-v1.80.0-v1.81.0/);
+the v1.80.0 runs were built through a `replace` directive, and the result files
+do not record the fasthttp version, so it is in each file's name).
+On `post` the version made no difference: fiber −0.5%, goichi −0.6%,
+atreugo +3.3% server CPU per request, while gin moved by at most 0.7% on any
+scenario. Its only change on the request path, the header-terminator check,
+runs only when a request's headers arrive over more than one read, which the
+load generator's requests never do. The rise is therefore the host between
+2026-11-26 and 2026-12-07, not fasthttp and not goichi. The p99 doubling is
+noise: within those four runs the same build's p99 on one scenario moved
+between 2.1 ms and 4.9 ms from one run to the next. goichi's `many` came back
+with a 13.4% spread, so its p99 jump is not a finding either.
 
 ```bash
 go run ./cmd/compare -base results/r640-v0.6.0.json -new results/r640-v0.7.0.json
@@ -378,8 +441,8 @@ did not change between them are a control group for the host itself:
 Across all six scenarios those five frameworks drift by at most 4.9% between the
 two runs, a median of 0.8%, and the spread inside the v0.5.0 run is
 ±0.2–5.8% (median ±1.2%). Differences smaller than that are not differences —
-which is why the 0.3–3.7% between goichi and fiber on five scenarios is
-reported as a tie and the 5.7% on `param` only just counts.
+which is why goichi's 0.8% and 1.3% over fiber on `param` and `params3` are
+reported as ties and its 14.0% on `many` is not.
 
 The host is not otherwise idle: it also runs a Kubernetes test environment. The
 runs were started only after it had been at least 97% idle for several minutes,
