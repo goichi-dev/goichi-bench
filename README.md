@@ -512,7 +512,7 @@ Useful flags:
 
 | flag | default | meaning |
 |---|---|---|
-| `-frameworks` | the five above | comma-separated subset, e.g. `goichi,fiber`; also takes `echo`, `chi`, `goichi-rs`, `axum`, `laravel-bare` and the `gx-*` variants, which run only when named |
+| `-frameworks` | the five above | comma-separated subset, e.g. `goichi,fiber`; also takes `echo`, `chi`, `goichi-rs`, `axum`, `laravel-rs`, `laravel-rs-bare`, `laravel-bare` and the `gx-*` variants, which run only when named |
 | `-phase` | `all` | `http` or `micro` to run one phase |
 | `-connections` | `64` | concurrent connections in the HTTP phase |
 | `-duration` | `5s` | measured window per scenario |
@@ -523,11 +523,13 @@ The run exits non-zero if any framework fails the correctness gate.
 
 ### The Rust frameworks
 
-`goichi-rs` and `axum` are served by one Cargo binary in `rust/`, which the
-orchestrator builds with `cargo build --release --locked` whenever either is
-selected — so a run that includes them needs a Rust toolchain (1.89 or newer)
-on the PATH. They are not in the default run; name them, e.g.
-`-frameworks goichi,goichi-rs,axum`.
+`goichi-rs`, `axum` and Laravel for Rust are served by one Cargo binary in
+`rust/`, which the orchestrator builds with `cargo build --release --locked`
+whenever one of them is selected — so a run that includes them needs a Rust
+toolchain (1.99 or newer, which Laravel for Rust requires) on the PATH. Being
+one binary, all of them are built by the same Rust, as every Go framework in a
+run is built by the same Go. They are not in the default run; name them, e.g.
+`-frameworks goichi-rs,axum,laravel-rs`.
 
 They go through the same correctness gate and the same load generator as the
 Go frameworks, and get as many tokio worker threads as a Go server gets
@@ -536,6 +538,21 @@ the Go runtime, so the Rust frameworks are reported `n/a` there. goichi-rs is
 pinned to a git commit in `rust/Cargo.toml` until it is published; goichi-rs
 installs security headers on every response by default, as goichi does, while
 axum installs no middleware.
+
+[Laravel for Rust](https://github.com/laravel/rust-framework) (crate
+`laravel-rust`, pinned in `rust/Cargo.toml`) is built on axum and tokio, and
+shares the binary's axum, hyper and tokio with the `axum` control. Like Laravel
+for Go it is measured two ways:
+
+| name | routes | middleware |
+|---|---|---|
+| `laravel-rs` | API routes at the root (`api_prefix("/")`) | Laravel's defaults |
+| `laravel-rs-bare` | routes without a group | global middleware removed |
+
+Both serve through Laravel's own `Application::serve`, on a tokio runtime with
+`-threads` worker threads, with `APP_URL` set to the address served. Logging
+is switched off: Laravel for Rust writes a line per request to stderr by
+default, and no other framework here logs requests.
 
 The Rust build needs a C linker. On a host without one (and without root), a
 [zig](https://ziglang.org) tarball works: put a `cc` script that runs
@@ -681,9 +698,10 @@ cmd/report         result JSON -> SVG charts + HTML report
 cmd/compare        two result JSONs -> regression verdict
 cmd/worker         serves, or measures, exactly one framework (spawned)
 internal/apps      one REST application per framework, identical routes
-                   (+ echo, chi, goichi-rs, axum, laravel-bare and the gx-*
+                   (+ echo, chi, goichi-rs, axum, laravel-rs, laravel-bare and the gx-*
                    variants of goichi, run only when named)
-rust/              the same routes on goichi-rs and axum (one Cargo binary)
+rust/              the same routes on goichi-rs, axum and Laravel for Rust
+                   (one Cargo binary)
 laravel/           the same routes on Laravel for Go (its own Go 1.27 module)
 internal/loadgen   HTTP load generator and latency histogram
 internal/micro     in-process measurement

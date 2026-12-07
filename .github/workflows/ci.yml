@@ -71,7 +71,7 @@ jobs:
       - name: benchmark harness runs and every framework passes the gate
         run: |
           go run ./cmd/goichi-bench \
-            -frameworks atreugo,fiber,goichi,gin,laravel,laravel-bare,echo,chi,goichi-rs,axum \
+            -frameworks atreugo,fiber,goichi,gin,laravel,laravel-bare,echo,chi,goichi-rs,axum,laravel-rs,laravel-rs-bare \
             -duration 300ms -warmup 100ms -repeat 1 \
             -benchtime 50ms -connections 8 \
             -out "${RUNNER_TEMP}/ci.json"

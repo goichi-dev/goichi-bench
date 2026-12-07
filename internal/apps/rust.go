@@ -3,6 +3,8 @@ package apps
 func init() {
 	registerVariant("goichi-rs", rustApp("goichi-rs"))
 	registerVariant("axum", rustApp("axum"))
+	registerVariant("laravel-rs", rustApp("laravel-rs"))
+	registerVariant("laravel-rs-bare", rustApp("laravel-rs-bare"))
 }
 
 // RustBinary is the Cargo binary under rust/ that serves the Rust frameworks.
