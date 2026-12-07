@@ -46,7 +46,7 @@ loopback with 64 concurrent connections: a 2 s warm-up that is discarded, then a
 defaults, and every published run on this host used them:
 
 ```bash
-taskset -c 33,35,37,39 go run ./cmd/goichi-bench -out results/latest.json
+taskset -c 33,35,37,39 go run ./cmd/goichi-bench -frameworks atreugo,fiber,goichi,gin,echo,chi -out results/latest.json
 ```
 
 Go 1.26.4. goichi v0.7.0, fiber v3.4.0, gin v1.12.0,
