@@ -1,8 +1,9 @@
 # goichi-bench
 
 REST benchmark for [goichi](https://github.com/goichi-dev/goichi), measured
-against **gin**, **fiber**, **chi**, **echo** and **atreugo** on identical
-routes — and the regression gate that says whether a change to goichi cost
+against **fiber**, **atreugo**, **gin** and **Laravel for Go** on identical
+routes (**echo** and **chi** keep their adapters and are measured when named)
+— and the regression gate that says whether a change to goichi cost
 anything. Its Rust counterpart, [goichi-rs](https://github.com/goichi-dev/goichi-rs),
 is measured on the same routes against **axum**.
 
@@ -434,15 +435,21 @@ go run ./cmd/compare -base results/linux-v0.1.0.json -new results/linux-v0.2.0.j
 ## Running it
 
 ```bash
-go run ./cmd/goichi-bench -out results/latest.json   # measure (~13 min)
+go run ./cmd/goichi-bench -out results/latest.json   # measure (~11 min), needs Go 1.27
 go run ./cmd/report -in results/latest.json -out docs # render charts + report
 ```
+
+The default run measures atreugo, fiber, goichi, gin and Laravel for Go.
+Laravel for Go needs Go 1.27, and every Go framework in a run is built with the
+`go` that runs it, so the default run needs Go 1.27 too (see
+[How the comparison is kept honest](#how-the-comparison-is-kept-honest)). With
+an older Go, leave `laravel` out with `-frameworks`.
 
 Useful flags:
 
 | flag | default | meaning |
 |---|---|---|
-| `-frameworks` | all | comma-separated subset, e.g. `goichi,fiber` |
+| `-frameworks` | the five above | comma-separated subset, e.g. `goichi,fiber`; also takes `echo`, `chi`, `goichi-rs`, `axum`, `laravel-bare` and the `gx-*` variants, which run only when named |
 | `-phase` | `all` | `http` or `micro` to run one phase |
 | `-connections` | `64` | concurrent connections in the HTTP phase |
 | `-duration` | `5s` | measured window per scenario |
@@ -456,8 +463,8 @@ The run exits non-zero if any framework fails the correctness gate.
 `goichi-rs` and `axum` are served by one Cargo binary in `rust/`, which the
 orchestrator builds with `cargo build --release --locked` whenever either is
 selected — so a run that includes them needs a Rust toolchain (1.89 or newer)
-on the PATH. Leave them out with `-frameworks` to measure the Go frameworks
-alone.
+on the PATH. They are not in the default run; name them, e.g.
+`-frameworks goichi,goichi-rs,axum`.
 
 They go through the same correctness gate and the same load generator as the
 Go frameworks, and get as many tokio worker threads as a Go server gets
@@ -471,6 +478,28 @@ The Rust build needs a C linker. On a host without one (and without root), a
 [zig](https://ziglang.org) tarball works: put a `cc` script that runs
 `zig cc "$@"` first on the PATH. The binary still links against the host's
 glibc.
+
+### Laravel for Go
+
+[Laravel for Go](https://github.com/laravel/go-framework) (`go.laravel.com`) is
+served by its own module in `laravel/`, pinned in `laravel/go.mod`, because it
+needs Go 1.27 while this module still builds on Go 1.26. The orchestrator builds
+it with the same `go` as everything else in the run and drives it like the Rust
+frameworks: same correctness gate, same load generator, `-threads` as its
+`GOMAXPROCS`, no in-process figures.
+
+It is measured two ways:
+
+| name | routes | middleware | in the default run |
+|---|---|---|---|
+| `laravel` | API routes at the root (`APIPrefix: "/"`) | Laravel's defaults: security headers, trusted hosts, CORS, maintenance mode, method spoofing, string trimming | yes |
+| `laravel-bare` | bare routes | none | no |
+
+Both serve through Laravel's own `App.Serve` on `net/http`. The web route group
+is not used: it adds sessions and CSRF checks, which a JSON API does not run.
+`APP_URL` is set to the address served, as a deployed application sets it;
+without it, Laravel's trusted-hosts check answers every request in production
+with a 400.
 
 ## The regression gate
 
@@ -511,6 +540,19 @@ available.
 syntax, its own JSON writer, its own request binder, and whatever middleware it
 installs by default. Where a framework does more work per request because that
 is what it ships, the cost is counted: that is what its users actually pay.
+
+**Every Go framework in a run is built by the same Go.** A new Go release does
+not speed every framework up by the same amount. Go 1.27, for example, makes
+small allocations up to 30% cheaper and moves the standard `encoding/json` onto
+its v2 implementation: a framework that allocates often, or decodes JSON with
+the standard library, gains more from it than one that does neither. Measuring
+one framework on 1.27 next to another on 1.26 would credit the framework with
+the toolchain's work. The orchestrator therefore builds the worker and the
+`laravel/` module with `GOTOOLCHAIN=local`: the `go` that runs it builds
+everything, and a module that needs a newer Go fails to build instead of
+quietly fetching another toolchain. The Go version is recorded in the result
+file. Results from different Go versions are not compared with each other as if
+only the frameworks had changed.
 
 **One framework per process, one at a time.** No two frameworks share a heap, a
 garbage collector or a scheduler. The load generator is pinned to half the
@@ -576,8 +618,10 @@ cmd/report         result JSON -> SVG charts + HTML report
 cmd/compare        two result JSONs -> regression verdict
 cmd/worker         serves, or measures, exactly one framework (spawned)
 internal/apps      one REST application per framework, identical routes
-                   (+ gx-* variants of goichi, run only when named)
+                   (+ echo, chi, goichi-rs, axum, laravel-bare and the gx-*
+                   variants of goichi, run only when named)
 rust/              the same routes on goichi-rs and axum (one Cargo binary)
+laravel/           the same routes on Laravel for Go (its own Go 1.27 module)
 internal/loadgen   HTTP load generator and latency histogram
 internal/micro     in-process measurement
 internal/procstat  another process's CPU time
