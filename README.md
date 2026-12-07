@@ -36,7 +36,7 @@ Two phases produce two kinds of number:
 
 ## Results
 
-Measured 2026-11-26 on a Linux server, Rocky Linux 10.2: a dual Xeon Gold 6138
+Measured 2026-12-07 on a Linux server, Rocky Linux 10.2: a dual Xeon Gold 6138
 (2 × 20 cores, 80 threads) and 256 GB of RAM (128 GB per NUMA node), with the
 governor at `performance`. The run was pinned
 with `taskset` to four physical cores on one NUMA node, two for the server and
@@ -49,11 +49,13 @@ defaults, and every published run on this host used them:
 taskset -c 33,35,37,39 go run ./cmd/goichi-bench -out results/latest.json
 ```
 
-Go 1.26.4. goichi v0.6.0, fiber v3.4.0, gin v1.12.0,
-echo v4.15.4, chi v5.3.1, atreugo v11.13.2. Raw run:
-[`results/r640-v0.6.0.json`](results/r640-v0.6.0.json). The repo now pins
-goichi v0.6.1, which cuts goichi's server CPU per request by 8–12%; that change
-was measured on its own, see [What v0.6.1 changed](#what-v061-changed).
+Go 1.26.4. goichi v0.7.0, fiber v3.4.0, gin v1.12.0,
+echo v4.15.4, chi v5.3.1, atreugo v11.13.2, all three fasthttp frameworks on
+fasthttp v1.81.0. Raw run:
+[`results/r640-v0.7.0.json`](results/r640-v0.7.0.json). The previous headline,
+goichi v0.6.0 on fasthttp v1.80.0, is
+[`results/r640-v0.6.0.json`](results/r640-v0.6.0.json); see
+[What v0.6.1 and v0.7.0 changed](#what-v061-and-v070-changed-together).
 
 ![HTTP throughput](docs/throughput.svg)
 
@@ -62,20 +64,21 @@ the correctness gate with zero errors:
 
 | scenario | atreugo | fiber | goichi | gin | echo | chi |
 |---|---|---|---|---|---|---|
-| `static` | 105,639 | 106,278 | **98,517** | 69,411 | 69,505 | 67,418 |
-| `param` | 110,774 | 110,816 | **94,144** | 67,248 | 66,253 | 63,091 |
-| `params3` | 100,176 | 102,678 | **92,890** | 65,906 | 64,905 | 61,185 |
-| `json` | 100,742 | 98,802 | **90,917** | 63,152 | 63,186 | 61,574 |
-| `post` | 83,881 | 81,219 | **82,632** | 50,247 | 50,066 | 49,791 |
-| `many` | 108,183 | 91,290 | **89,962** | 66,833 | 65,924 | 62,508 |
+| `static` | 102,955 | 99,119 | **100,885** | 68,256 | 67,848 | 65,831 |
+| `param` | 104,246 | 98,403 | **92,813** | 66,401 | 64,719 | 62,239 |
+| `params3` | 96,941 | 92,252 | **93,297** | 65,023 | 63,811 | 60,457 |
+| `json` | 96,974 | 90,061 | **92,298** | 62,984 | 62,145 | 61,235 |
+| `post` | 75,575 | 75,213 | **75,418** | 49,764 | 49,140 | 49,528 |
+| `many` | 100,970 | 83,510 | **86,616** | 65,849 | 64,522 | 61,947 |
 
 The frameworks separate into two groups, and the split is the HTTP stack rather
 than the router: atreugo, fiber and goichi sit on fasthttp, gin, echo and chi
-sit on `net/http`. goichi is the slowest of the fasthttp group, up to 15.0%
-below fiber, and 35–66% above the `net/http` routers on every scenario — a lead
-that belongs mostly to fasthttp, not to goichi's router. On `post` (+1.7%) and
-`many` (−1.5%) goichi and fiber are within the run-to-run drift measured below,
-so those are ties; on `static` (−7.3%) and `param` (−15.0%) the gap is real.
+sit on `net/http`. goichi is 32–54% above the `net/http` routers on every
+scenario — a lead that belongs mostly to fasthttp, not to goichi's router.
+Within the fasthttp group goichi now runs level with fiber: 0.3–3.7% ahead on
+five scenarios, which is inside the run-to-run drift measured below, so those
+are ties, and 5.7% behind on `param`. atreugo stays ahead of both on every
+scenario but `post`.
 
 ![Server CPU per request](docs/server-cpu.svg)
 
@@ -85,12 +88,35 @@ after the network path stops:
 
 | µs of server CPU per request | `static` | `params3` | `post` |
 |---|---|---|---|
-| atreugo | 11.2 | 13.6 | 17.7 |
-| fiber | 11.4 | 13.2 | 18.8 |
-| **goichi** | **13.9** | **15.1** | **17.7** |
-| gin | 23.9 | 25.5 | 35.0 |
-| echo | 24.0 | 25.8 | 35.2 |
-| chi | 24.9 | 27.6 | 35.2 |
+| atreugo | 11.5 | 13.9 | 19.1 |
+| fiber | 11.7 | 14.0 | 19.8 |
+| **goichi** | **12.8** | **14.2** | **18.2** |
+| gin | 24.3 | 26.0 | 35.2 |
+| echo | 24.5 | 26.5 | 35.6 |
+| chi | 25.5 | 28.1 | 35.4 |
+
+goichi costs about 1 µs more than fiber on `static`, the same on `params3`, and
+1.6 µs less on `post`.
+
+### What v0.6.1 and v0.7.0 changed together
+
+Between the v0.6.0 headline (2026-11-26) and this one, goichi gained the
+listener timeouts of v0.6.1 and the slimmer `SecurityHeaders` of v0.7.0, and
+every fasthttp framework moved from fasthttp v1.80.0 to v1.81.0. goichi's
+server CPU per request fell 5.9–8.2% on five scenarios. Over the same twelve
+days the `net/http` frameworks, whose code did not change, rose 0.6–3.0%, and
+atreugo and fiber, which changed only in fasthttp, rose 2.3–7.4%, so the drop
+is goichi's own and the true gain is somewhat larger than the raw figure.
+
+`post` is the exception: goichi +2.6%, atreugo +7.4%, fiber +5.7%, with p99
+roughly doubling for goichi and atreugo. It moved for all three fasthttp
+frameworks at once, which points at the host or at fasthttp v1.81.0 rather
+than at goichi; it has not been isolated. goichi's `many` came back with a
+13.4% spread, so its p99 jump is not a finding either.
+
+```bash
+go run ./cmd/compare -base results/r640-v0.6.0.json -new results/r640-v0.7.0.json
+```
 
 ### Where goichi's gap to fiber comes from
 
@@ -126,7 +152,9 @@ mean of the two runs:
   of this cost; see [What v0.6.1 changed](#what-v061-changed).
 - **`SecurityHeaders` costs about 1.0 µs (6–8%).** Six headers, one of them a
   120-byte `Content-Security-Policy`, are set on every response
-  (560–680 ns in process) and then written. `Recover` costs a few nanoseconds;
+  (560–680 ns in process) and then written. goichi v0.7.0 sends only the three
+  a browser acts on over plain HTTP for a non-HTML body, which is every
+  response in these scenarios. `Recover` costs a few nanoseconds;
   the `Server` header about 0.2 µs.
 - **Without them, goichi matches or beats fiber**: level on `static` and
   `param`, 7–23% less CPU on `params3`, `json`, `post` and `many`.
@@ -349,8 +377,8 @@ did not change between them are a control group for the host itself:
 Across all six scenarios those five frameworks drift by at most 4.9% between the
 two runs, a median of 0.8%, and the spread inside the v0.5.0 run is
 ±0.2–5.8% (median ±1.2%). Differences smaller than that are not differences —
-which is why the 2.0% between goichi and fiber on `post` is reported as a tie
-and the 17.0% on `param` is not.
+which is why the 0.3–3.7% between goichi and fiber on five scenarios is
+reported as a tie and the 5.7% on `param` only just counts.
 
 The host is not otherwise idle: it also runs a Kubernetes test environment. The
 runs were started only after it had been at least 97% idle for several minutes,
@@ -363,8 +391,8 @@ these numbers rather than trust them.
 
 The in-process phase measures allocations, and there goichi's `post` path is the
 lightest in the comparison — 5 allocations per request against fiber's 9 and
-gin's 14. Its nanoseconds-per-operation figures, however, are the slowest here
-(959 ns on `static` against fiber's 366 ns), which is not consistent with its
+gin's 14. Its nanoseconds-per-operation figures, however, are among the slowest here
+(817 ns on `static` against fiber's 365 ns; only chi is slower), which is not consistent with its
 HTTP result and should not be read as a cross-framework ranking: the phase calls
 each framework's own handler through each framework's own request object, and
 those are not the same object. Its job is to compare a framework against its own
