@@ -128,7 +128,7 @@ mod axum_app {
 
 mod laravel_app {
     use laravel::Application;
-    use laravel::http::middleware::MiddlewareGroup;
+    use laravel::http::MiddlewareGroup;
     use laravel::prelude::{Json, Params, Request, Router};
 
     use super::*;
