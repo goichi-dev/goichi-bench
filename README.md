@@ -554,10 +554,26 @@ Both serve through Laravel's own `Application::serve`, on a tokio runtime with
 is switched off: Laravel for Rust writes a line per request to stderr by
 default, and no other framework here logs requests.
 
-The Rust build needs a C linker. On a host without one (and without root), a
-[zig](https://ziglang.org) tarball works: put a `cc` script that runs
-`zig cc "$@"` first on the PATH. The binary still links against the host's
-glibc.
+The Rust build needs a C compiler and linker: Laravel for Rust pulls in `ring`,
+which compiles C. On a host without one (and without root), a
+[zig](https://ziglang.org) tarball works: put a `cc` script first on the PATH
+that runs `zig cc` with the same arguments, except that it rewrites
+`--target=x86_64-unknown-linux-gnu`, which the `cc` crate passes, to
+`--target=x86_64-linux-gnu`, the only form zig accepts:
+
+```sh
+#!/bin/sh
+for a do
+  shift
+  case "$a" in
+    --target=*-unknown-*) a=$(printf "%s" "$a" | sed "s/-unknown-/-/") ;;
+  esac
+  set -- "$@" "$a"
+done
+exec /path/to/zig cc "$@"
+```
+
+The binary still links against the host's glibc.
 
 ### Laravel for Go
 
