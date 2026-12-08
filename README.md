@@ -58,6 +58,10 @@ Go 1.26.4, are in [`results/r640-v0.7.0.json`](results/r640-v0.7.0.json); see
 [Go 1.26 to Go 1.27](#go-126-to-go-127) for why the two are not compared as if
 only the frameworks differed.
 
+The module now pins goichi v0.9.0. v0.8.0 and v0.9.0 added APIs (cookies,
+files, redirects, server-sent events, `App.Test`) and changed nothing on the
+request path these scenarios take, so the v0.7.0 tables stand.
+
 ![HTTP throughput](docs/throughput.svg)
 
 Requests per second, median of three measured windows, every framework passing
