@@ -3,6 +3,7 @@ package apps
 func init() {
 	registerVariant("goichi-rs", rustApp("goichi-rs"))
 	registerVariant("axum", rustApp("axum"))
+	registerVariant("actix", rustApp("actix"))
 	registerVariant("laravel-rs", rustApp("laravel-rs"))
 	registerVariant("laravel-rs-bare", rustApp("laravel-rs-bare"))
 }

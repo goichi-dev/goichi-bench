@@ -126,6 +126,58 @@ mod axum_app {
     }
 }
 
+mod actix_app {
+    use actix_web::{App, HttpResponse, web};
+
+    use super::*;
+
+    async fn id(path: web::Path<String>) -> web::Json<IdResult> {
+        web::Json(IdResult {
+            id: path.into_inner(),
+        })
+    }
+
+    async fn params(path: web::Path<(String, String, String)>) -> web::Json<ParamsResult> {
+        let (user, post, comment) = path.into_inner();
+        web::Json(ParamsResult {
+            user,
+            post,
+            comment,
+        })
+    }
+
+    pub fn configure(cfg: &mut web::ServiceConfig) {
+        cfg.route(
+            "/ping",
+            web::get().to(|| async { HttpResponse::Ok().body("pong") }),
+        )
+        .route("/user/{id}", web::get().to(id))
+        .route(
+            "/user/{id}/posts/{pid}/comments/{cid}",
+            web::get().to(params),
+        )
+        .route("/json", web::get().to(|| async { web::Json(SAMPLE_USER) }))
+        .route(
+            "/echo",
+            web::post().to(|req: web::Json<EchoRequest>| async move { req }),
+        );
+        for path in filler_paths(|name| format!("{{{name}}}")) {
+            cfg.route(&path, web::get().to(id));
+        }
+    }
+
+    pub fn serve(addr: &str, threads: usize) -> std::io::Result<()> {
+        let addr = addr.to_owned();
+        actix_web::rt::System::new().block_on(async move {
+            actix_web::HttpServer::new(|| App::new().configure(configure))
+                .workers(threads)
+                .bind(addr)?
+                .run()
+                .await
+        })
+    }
+}
+
 mod laravel_app {
     use laravel::Application;
     use laravel::http::MiddlewareGroup;
@@ -239,6 +291,14 @@ fn main() {
         process::exit(2);
     });
 
+    if args.framework == "actix" {
+        if let Err(err) = actix_app::serve(&args.addr, args.threads.max(1)) {
+            eprintln!("bench-rs: {err}");
+            process::exit(1);
+        }
+        return;
+    }
+
     let laravel = args.framework.starts_with("laravel-rs");
     let mut builder = tokio::runtime::Builder::new_multi_thread();
     builder.worker_threads(args.threads.max(1));
@@ -276,7 +336,7 @@ fn main() {
                 axum::serve(listener, axum_app::build()).await
             }
             other => Err(std::io::Error::other(format!(
-                "unknown framework {other:?} (have goichi-rs, axum, laravel-rs, laravel-rs-bare)"
+                "unknown framework {other:?} (have goichi-rs, axum, actix, laravel-rs, laravel-rs-bare)"
             ))),
         }
     });
