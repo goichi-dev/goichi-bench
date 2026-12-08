@@ -1120,9 +1120,9 @@ checksum = "1033caf0b349c518623b5396bfb2cf0bddf44f0306d543a250e5743297aafd10"
 
 [[package]]
 name = "goichi"
-version = "0.0.3"
+version = "0.0.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "910c7c72363fde4da61e722577c8ee1811922311147b647378261f186fbbbb6c"
+checksum = "870c0ec2dbcafb3d747193bd980849223972a66c132d38d7594fc2cf23932f3b"
 dependencies = [
  "base64",
  "bytes",
