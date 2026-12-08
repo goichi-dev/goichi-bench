@@ -1,8 +1,9 @@
 // Command goichi-bench measures goichi against fiber, atreugo, gin and Laravel
 // for Go on the same set of REST scenarios, and writes one JSON result file.
-// echo, chi, the Rust frameworks goichi-rs and axum, and the variants are
-// measured when named with -frameworks. The Rust frameworks are built with
-// cargo from rust/, Laravel for Go with go from laravel/, which needs Go 1.27.
+// echo, chi, the Rust frameworks goichi-rs, axum and Laravel for Rust, and the
+// variants are measured when named with -frameworks. The Rust frameworks are
+// built with cargo from rust/, which needs Rust 1.99; Laravel for Go with go
+// from laravel/, which needs Go 1.27.
 //
 //	go run ./cmd/goichi-bench -out results/latest.json
 //
@@ -479,7 +480,7 @@ func rustVersions(out map[string]string) {
 	if err != nil {
 		return
 	}
-	want := map[string]string{"goichi": "goichi-rs", "axum": "axum"}
+	want := map[string]string{"goichi": "goichi-rs", "axum": "axum", "laravel-rust": "laravel-rs"}
 	for block := range strings.SplitSeq(string(b), "[[package]]") {
 		fields := map[string]string{}
 		for line := range strings.SplitSeq(block, "\n") {

@@ -126,6 +126,84 @@ mod axum_app {
     }
 }
 
+mod laravel_app {
+    use laravel::Application;
+    use laravel::http::MiddlewareGroup;
+    use laravel::prelude::{Json, Params, Request, Router};
+
+    use super::*;
+
+    #[laravel::input]
+    struct EchoInput {
+        name: String,
+        email: String,
+        age: i64,
+    }
+
+    async fn id(Params(id): Params<String>) -> Json<IdResult> {
+        Json(IdResult { id })
+    }
+
+    fn routes(route: &mut Router) {
+        route.get("/ping", async || "pong");
+        route.get("/user/{id}", id);
+        route.get(
+            "/user/{id}/posts/{pid}/comments/{cid}",
+            async |Params((user, post, comment)): Params<(String, String, String)>| {
+                Json(ParamsResult {
+                    user,
+                    post,
+                    comment,
+                })
+            },
+        );
+        route.get("/json", async || Json(SAMPLE_USER));
+        route.post(
+            "/echo",
+            async |request: Request| -> laravel::Result<Json<EchoRequest>> {
+                let input: EchoInput = request.parse()?;
+                Ok(Json(EchoRequest {
+                    name: input.name,
+                    email: input.email,
+                    age: input.age,
+                }))
+            },
+        );
+        for path in filler_paths(|name| format!("{{{name}}}")) {
+            route.get(&path, id);
+        }
+    }
+
+    /// Builds Laravel for Rust as an API application. `laravel-rs` registers
+    /// the routes as API routes at the root, behind Laravel's default global
+    /// and API middleware; `laravel-rs-bare` registers them without a group and
+    /// empties the global middleware. Both log nothing, as no other framework
+    /// here writes a line per request, and name the address served in
+    /// `APP_URL`, as a deployed application does.
+    pub fn build(bare: bool, addr: &str) -> Application {
+        let app = Application::configure()
+            .with_envs([
+                ("APP_ENV", "production".to_owned()),
+                ("APP_DEBUG", "false".to_owned()),
+                ("APP_URL", format!("http://{addr}")),
+            ])
+            .with_config(|config, _| config.logging.channels.clear());
+        let app = if bare {
+            app.with_routing(|routing, _| {
+                routing.routes(routes);
+            })
+            .with_middleware(|middleware, _| {
+                middleware.global = MiddlewareGroup::default();
+            })
+        } else {
+            app.with_routing(|routing, _| {
+                routing.api_prefix("/").api(routes);
+            })
+        };
+        app.create()
+    }
+}
+
 struct Args {
     framework: String,
     addr: String,
@@ -161,16 +239,32 @@ fn main() {
         process::exit(2);
     });
 
-    let runtime = tokio::runtime::Builder::new_multi_thread()
-        .worker_threads(args.threads.max(1))
-        .enable_io()
-        .build()
-        .unwrap_or_else(|err| {
-            eprintln!("bench-rs: {err}");
-            process::exit(1);
-        });
+    let laravel = args.framework.starts_with("laravel-rs");
+    let mut builder = tokio::runtime::Builder::new_multi_thread();
+    builder.worker_threads(args.threads.max(1));
+    if laravel {
+        builder.enable_all();
+    } else {
+        builder.enable_io();
+    }
+    let runtime = builder.build().unwrap_or_else(|err| {
+        eprintln!("bench-rs: {err}");
+        process::exit(1);
+    });
 
     let result = runtime.block_on(async move {
+        if laravel {
+            let bare = match args.framework.as_str() {
+                "laravel-rs" => false,
+                "laravel-rs-bare" => true,
+                other => {
+                    return Err(std::io::Error::other(format!(
+                        "unknown framework {other:?}"
+                    )));
+                }
+            };
+            return laravel_app::build(bare, &args.addr).serve(&args.addr).await;
+        }
         let listener = tokio::net::TcpListener::bind(&args.addr).await?;
         match args.framework.as_str() {
             "goichi-rs" => goichi_app::build().serve(listener).await,
@@ -182,7 +276,7 @@ fn main() {
                 axum::serve(listener, axum_app::build()).await
             }
             other => Err(std::io::Error::other(format!(
-                "unknown framework {other:?} (have goichi-rs, axum)"
+                "unknown framework {other:?} (have goichi-rs, axum, laravel-rs, laravel-rs-bare)"
             ))),
         }
     });

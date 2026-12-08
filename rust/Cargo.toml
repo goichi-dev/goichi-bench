@@ -2,12 +2,14 @@
 name = "bench-rs"
 version = "0.0.0"
 edition = "2024"
+rust-version = "1.99"
 publish = false
-description = "Serves the goichi-bench REST scenarios with goichi-rs or axum"
+description = "Serves the goichi-bench REST scenarios with goichi-rs, axum or Laravel for Rust"
 license = "MIT"
 
 [dependencies]
 axum = { version = "0.8.9", default-features = false, features = ["http1", "http2", "json", "tokio"] }
+laravel-rust = "=0.2.0"
 goichi = { git = "https://github.com/goichi-dev/goichi-rs", rev = "c4b5074ecd4e43ccfeb1b4e473c2105f26474d28" }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
