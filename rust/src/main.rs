@@ -302,11 +302,7 @@ fn main() {
     let laravel = args.framework.starts_with("laravel-rs");
     let mut builder = tokio::runtime::Builder::new_multi_thread();
     builder.worker_threads(args.threads.max(1));
-    if laravel {
-        builder.enable_all();
-    } else {
-        builder.enable_io();
-    }
+    builder.enable_all();
     let runtime = builder.build().unwrap_or_else(|err| {
         eprintln!("bench-rs: {err}");
         process::exit(1);
