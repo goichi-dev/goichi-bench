@@ -286,6 +286,48 @@ moved by 2–4%, so goichi-rs is compared against axum before and after:
 The two scenarios the change was aimed at moved by 9 points (`params3`) and 6
 points (`many`) against axum; the other four stayed within the noise.
 
+### Rust against Rust: goichi-rs, axum and Laravel for Rust
+
+goichi-rs `c4b5074`, axum 0.8.9 and Laravel for Rust 0.2.0 (`laravel-rs`, with
+its default middleware, and `laravel-rs-bare`, with the global middleware
+removed), all in one binary built by rustc 1.100.0, each server on two tokio
+worker threads. Measured four times on 2026-12-08, in a different order each
+round, with the host otherwise idle:
+[`results/ab-rust-laravel-0.2.0/`](results/ab-rust-laravel-0.2.0/). The figures
+are the median of the rounds; every response passed the correctness gate and
+no request failed.
+
+| scenario | req/s goichi-rs | req/s axum | req/s laravel-rs | req/s laravel-rs-bare | µs CPU/req goichi-rs | axum | laravel-rs | laravel-rs-bare |
+|---|---|---|---|---|---|---|---|---|
+| `static` | 111,939 | 97,202 | 68,802 | 71,900 | 12.6 | 13.4 | 24.5 | 23.0 |
+| `param` | 98,514 | 91,484 | 64,497 | 68,405 | 13.5 | 14.5 | 26.5 | 24.7 |
+| `params3` | 88,617 | 83,633 | 60,049 | 63,625 | 14.8 | 16.5 | 28.7 | 26.8 |
+| `json` | 95,129 | 91,500 | 67,992 | 70,232 | 13.8 | 14.3 | 24.9 | 23.7 |
+| `post` | 82,486 | 76,993 | 38,892 | 47,127 | 16.2 | 18.7 | 46.2 | 37.5 |
+| `many` | 94,857 | 89,384 | 58,514 | 67,916 | 13.9 | 14.7 | 29.6 | 25.0 |
+
+Across the rounds the CPU figures of a framework moved by at most 5.6%, so
+differences under that are ties.
+
+- **goichi-rs against axum:** 4–13% less server CPU per request. Only `json`
+  (−4%) is within the noise. In the run of 2026-12-05 goichi-rs was 4% behind
+  on `static`; here it is 6% ahead, with neither framework changed, which is
+  the size of the host's drift between days.
+- **Laravel for Rust:** 1.8–2.0 times goichi-rs's CPU per request on the GET
+  scenarios, 2.1 times on `many` and 2.85 times on `post`; 1.7–2.5 times axum's,
+  though it runs on axum. Removing the global middleware saves 5–7% on the GET
+  scenarios and 16–19% on `post` and `many`. The rest is the kernel every
+  request passes through and that cannot be removed: a request ID, a tracing
+  span, a request context for the service container, the trusted-proxy check,
+  the error boundary and the body-limit layer. `post` also pays for
+  `request.parse()`, which checks the input against the struct and collects a
+  message per wrong field, as Laravel's input does.
+- The servers stayed within their two cores (1.3–1.8 cores busy), so no
+  framework used CPU beyond its share.
+
+Laravel for Rust is at 0.2 and the gap describes that version, not the
+project's future.
+
 ### What v0.6.1 changed
 
 v0.6.1 stops handing the read, write and idle timeouts to fasthttp, which moved
