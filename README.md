@@ -58,10 +58,12 @@ Go 1.26.4, are in [`results/r640-v0.7.0.json`](results/r640-v0.7.0.json); see
 [Go 1.26 to Go 1.27](#go-126-to-go-127) for why the two are not compared as if
 only the frameworks differed.
 
-The module now pins goichi v0.9.1. v0.8.0 and v0.9.0 added APIs (cookies,
-files, redirects, server-sent events, `App.Test`) and v0.9.1 only updated a
-dependency of the MQTT client; none of them changed the request path these
-scenarios take, so the v0.7.0 tables stand. A rerun of the same six
+The module now pins goichi v0.11.0, not yet measured here. v0.8.0 and v0.9.0
+added APIs (cookies, files, redirects, server-sent events, `App.Test`) and
+v0.9.1 only updated a dependency of the MQTT client; none of them changed the
+request path these scenarios take, so the v0.7.0 tables stand. v0.10.0 and
+v0.11.0 add one field assignment and a route-pattern wrapper (about 6 ns) to
+that path. A rerun of the same six
 frameworks with goichi v0.9.1 on Go 1.27.4 (2026-12-09,
 [`results/r640-go1.27-v0.9.1.json`](results/r640-go1.27-v0.9.1.json)) agrees:
 server CPU per request moved by at most 4% for every framework and scenario
