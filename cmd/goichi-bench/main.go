@@ -480,7 +480,7 @@ func rustVersions(out map[string]string) {
 	if err != nil {
 		return
 	}
-	want := map[string]string{"goichi": "goichi-rs", "axum": "axum", "laravel-rust": "laravel-rs"}
+	want := map[string]string{"goichi": "goichi-rs", "axum": "axum", "actix-web": "actix", "laravel-rust": "laravel-rs"}
 	for block := range strings.SplitSeq(string(b), "[[package]]") {
 		fields := map[string]string{}
 		for line := range strings.SplitSeq(block, "\n") {
