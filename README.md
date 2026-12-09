@@ -333,6 +333,42 @@ differences under that are ties.
 Laravel for Rust is at 0.2 and the gap describes that version, not the
 project's future.
 
+### Rust against Rust: goichi-rs, axum and actix-web
+
+goichi-rs 0.0.5 (from crates.io), axum 0.8.9 and actix-web 4.21.0 (`actix`),
+in one binary built by rustc 1.100.0, each server on two worker threads. Measured
+on 2026-12-09 in three rounds, each in a different order, with the host otherwise
+idle: [`results/ab-rust-actix-0.0.5/`](results/ab-rust-actix-0.0.5/). Round 2
+was discarded twice, once for a deploy on the host and once for a render job
+that started during it, so the figures are the median of rounds 1, 3 and 4, not
+of four rounds. Every response passed the correctness gate and no request failed.
+
+| scenario | req/s goichi-rs | req/s axum | req/s actix | µs CPU/req goichi-rs | axum | actix |
+|---|---|---|---|---|---|---|
+| `static` | 89,356 | 102,233 | 126,729 | 15.0 | 13.2 | 11.9 |
+| `param` | 86,389 | 86,862 | 94,345 | 15.4 | 15.0 | 14.7 |
+| `params3` | 83,751 | 81,631 | 73,911 | 16.3 | 16.8 | 21.6 |
+| `json` | 85,686 | 89,729 | 107,899 | 15.5 | 14.6 | 13.2 |
+| `post` | 78,583 | 74,655 | 85,284 | 17.7 | 19.0 | 17.1 |
+| `many` | 86,984 | 88,003 | 7,702 | 15.4 | 15.1 | 254.2 |
+
+Across the rounds the CPU figures of a framework moved by up to 8.8%, more than
+in the run of 2026-12-08, so differences under that are ties.
+
+- **actix against axum:** 10% less server CPU per request on `static`, `json`
+  and `post`, a tie on `param`, and 29% more on `params3`.
+- **actix on `many`:** 17 times the CPU of the other two, at 7.7k req/s. actix
+  is given the same 150 filler routes, registered the same way, and answers
+  correctly; it matches routes in the order they were registered, and the
+  route asked for is near the end of the table. No framework here gets its
+  routes rearranged for it.
+- **goichi-rs against axum:** a tie on every scenario but `static`, where
+  goichi-rs costs 14% more. These runs build every tokio runtime with
+  `enable_all()`, since goichi-rs 0.0.4 and later need tokio's timers, where the
+  runs above used `enable_io()`; with that and goichi-rs's connection limits
+  added in 0.0.4, the two tables are not directly comparable.
+- The servers stayed within their two cores (1.3–2.0 cores busy).
+
 ### What v0.6.1 changed
 
 v0.6.1 stops handing the read, write and idle timeouts to fasthttp, which moved
@@ -559,7 +595,7 @@ Useful flags:
 
 | flag | default | meaning |
 |---|---|---|
-| `-frameworks` | the five above | comma-separated subset, e.g. `goichi,fiber`; also takes `echo`, `chi`, `goichi-rs`, `axum`, `laravel-rs`, `laravel-rs-bare`, `laravel-bare` and the `gx-*` variants, which run only when named |
+| `-frameworks` | the five above | comma-separated subset, e.g. `goichi,fiber`; also takes `echo`, `chi`, `goichi-rs`, `axum`, `actix`, `laravel-rs`, `laravel-rs-bare`, `laravel-bare` and the `gx-*` variants, which run only when named |
 | `-phase` | `all` | `http` or `micro` to run one phase |
 | `-connections` | `64` | concurrent connections in the HTTP phase |
 | `-duration` | `5s` | measured window per scenario |
@@ -570,7 +606,7 @@ The run exits non-zero if any framework fails the correctness gate.
 
 ### The Rust frameworks
 
-`goichi-rs`, `axum` and Laravel for Rust are served by one Cargo binary in
+`goichi-rs`, `axum`, `actix` and Laravel for Rust are served by one Cargo binary in
 `rust/`, which the orchestrator builds with `cargo build --release --locked`
 whenever one of them is selected — so a run that includes them needs a Rust
 toolchain (1.99 or newer, which Laravel for Rust requires) on the PATH. Being
@@ -582,9 +618,11 @@ They go through the same correctness gate and the same load generator as the
 Go frameworks, and get as many tokio worker threads as a Go server gets
 `GOMAXPROCS`. They have no in-process figures: those time a Go handler inside
 the Go runtime, so the Rust frameworks are reported `n/a` there. goichi-rs is
-pinned to a git commit in `rust/Cargo.toml` until it is published; goichi-rs
-installs security headers on every response by default, as goichi does, while
-axum installs no middleware.
+pinned to its crates.io release in `rust/Cargo.toml`; goichi-rs installs
+security headers on every response by default, as goichi does, while axum and
+actix install no middleware. Every tokio runtime is built with `enable_all()`;
+actix runs on its own per-worker runtime, with as many workers as the server
+has threads.
 
 [Laravel for Rust](https://github.com/laravel/rust-framework) (crate
 `laravel-rust`, pinned in `rust/Cargo.toml`) is built on axum and tokio, and
@@ -761,7 +799,7 @@ cmd/report         result JSON -> SVG charts + HTML report
 cmd/compare        two result JSONs -> regression verdict
 cmd/worker         serves, or measures, exactly one framework (spawned)
 internal/apps      one REST application per framework, identical routes
-                   (+ echo, chi, goichi-rs, axum, laravel-rs, laravel-bare and the gx-*
+                   (+ echo, chi, goichi-rs, axum, actix, laravel-rs, laravel-bare and the gx-*
                    variants of goichi, run only when named)
 rust/              the same routes on goichi-rs, axum and Laravel for Rust
                    (one Cargo binary)
