@@ -337,36 +337,37 @@ project's future.
 
 goichi-rs 0.0.5 (from crates.io), axum 0.8.9 and actix-web 4.21.0 (`actix`),
 in one binary built by rustc 1.100.0, each server on two worker threads. Measured
-on 2026-12-09 in three rounds, each in a different order, with the host otherwise
-idle: [`results/ab-rust-actix-0.0.5/`](results/ab-rust-actix-0.0.5/). Round 2
-was discarded twice, once for a deploy on the host and once for a render job
-that started during it, so the figures are the median of rounds 1, 3 and 4, not
-of four rounds. Every response passed the correctness gate and no request failed.
+on 2026-12-09 in five rounds of 10 seconds per scenario, each round in a
+different order, with the host otherwise idle; no round was discarded:
+[`results/ab-rust-actix-0.0.5/`](results/ab-rust-actix-0.0.5/). The figures are
+the median of the five rounds. Every response passed the correctness gate and no
+request failed.
 
 | scenario | req/s goichi-rs | req/s axum | req/s actix | µs CPU/req goichi-rs | axum | actix |
 |---|---|---|---|---|---|---|
-| `static` | 89,356 | 102,233 | 126,729 | 15.0 | 13.2 | 11.9 |
-| `param` | 86,389 | 86,862 | 94,345 | 15.4 | 15.0 | 14.7 |
-| `params3` | 83,751 | 81,631 | 73,911 | 16.3 | 16.8 | 21.6 |
-| `json` | 85,686 | 89,729 | 107,899 | 15.5 | 14.6 | 13.2 |
-| `post` | 78,583 | 74,655 | 85,284 | 17.7 | 19.0 | 17.1 |
-| `many` | 86,984 | 88,003 | 7,702 | 15.4 | 15.1 | 254.2 |
+| `static` | 90,711 | 100,354 | 127,075 | 14.5 | 13.0 | 11.8 |
+| `param` | 84,203 | 88,076 | 96,092 | 15.8 | 14.7 | 14.7 |
+| `params3` | 80,653 | 81,833 | 72,974 | 16.8 | 16.8 | 21.8 |
+| `json` | 86,964 | 90,371 | 107,059 | 15.3 | 14.5 | 13.2 |
+| `post` | 80,852 | 74,434 | 82,941 | 17.5 | 19.6 | 17.5 |
+| `many` | 85,877 | 86,666 | 7,669 | 15.7 | 15.3 | 254.9 |
 
-Across the rounds the CPU figures of a framework moved by up to 8.8%, more than
-in the run of 2026-12-08, so differences under that are ties.
+Across the rounds the CPU figures of a framework moved by up to 9.7%, so
+differences under that are ties.
 
-- **actix against axum:** 10% less server CPU per request on `static`, `json`
-  and `post`, a tie on `param`, and 29% more on `params3`.
-- **actix on `many`:** 17 times the CPU of the other two, at 7.7k req/s. actix
+- **actix against axum:** 9–11% less server CPU per request on `static`, `json`
+  and `post`, a tie on `param`, and 30% more on `params3`.
+- **actix on `many`:** 16 times the CPU of the other two, at 7.7k req/s. actix
   is given the same 150 filler routes, registered the same way, and answers
   correctly; it matches routes in the order they were registered, and the
   route asked for is near the end of the table. No framework here gets its
   routes rearranged for it.
-- **goichi-rs against axum:** a tie on every scenario but `static`, where
-  goichi-rs costs 14% more. These runs build every tokio runtime with
-  `enable_all()`, since goichi-rs 0.0.4 and later need tokio's timers, where the
-  runs above used `enable_io()`; with that and goichi-rs's connection limits
-  added in 0.0.4, the two tables are not directly comparable.
+- **goichi-rs against axum:** a tie on `param`, `params3`, `json` and `many`;
+  goichi-rs costs 12% more on `static` and 11% less on `post`. These runs build
+  every tokio runtime with `enable_all()`, since goichi-rs 0.0.4 and later need
+  tokio's timers, where the runs above used `enable_io()`; with that and
+  goichi-rs's connection limits added in 0.0.4, the two tables are not directly
+  comparable.
 - The servers stayed within their two cores (1.3–2.0 cores busy).
 
 ### What v0.6.1 changed
