@@ -8,7 +8,7 @@ description = "Serves the goichi-bench REST scenarios with goichi-rs, axum, acti
 license = "MIT"
 
 [dependencies]
-actix-web = { version = "4.21.0", default-features = false, features = ["http2"] }
+actix-web = { version = "4.21.0", default-features = false }
 axum = { version = "0.8.9", default-features = false, features = ["http1", "http2", "json", "tokio"] }
 laravel-rust = "=0.2.0"
 goichi = "0.0.5"
