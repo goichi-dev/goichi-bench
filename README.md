@@ -58,17 +58,26 @@ Go 1.26.4, are in [`results/r640-v0.7.0.json`](results/r640-v0.7.0.json); see
 [Go 1.26 to Go 1.27](#go-126-to-go-127) for why the two are not compared as if
 only the frameworks differed.
 
-The module now pins goichi v0.11.0, not yet measured here. v0.8.0 and v0.9.0
-added APIs (cookies, files, redirects, server-sent events, `App.Test`) and
-v0.9.1 only updated a dependency of the MQTT client; none of them changed the
-request path these scenarios take, so the v0.7.0 tables stand. v0.10.0 and
-v0.11.0 add one field assignment and a route-pattern wrapper (about 6 ns) to
-that path. A rerun of the same six
-frameworks with goichi v0.9.1 on Go 1.27.4 (2026-12-09,
-[`results/r640-go1.27-v0.9.1.json`](results/r640-go1.27-v0.9.1.json)) agrees:
-server CPU per request moved by at most 4% for every framework and scenario
-except goichi on `post` (+7%) and fiber on `many` (+9%, with fiber unchanged),
-which is within the spread of a single run.
+The module now pins goichi v0.11.0. v0.8.0 and v0.9.0 added APIs (cookies,
+files, redirects, server-sent events, `App.Test`) and v0.9.1 only updated a
+dependency of the MQTT client; none of them changed the request path these
+scenarios take. v0.10.0 and v0.11.0 add one field assignment and a
+route-pattern wrapper (about 6 ns) to that path. Two reruns of the same six
+frameworks on Go 1.27.4 agree with the v0.7.0 tables, so they stand:
+
+- goichi v0.9.1 (2026-12-09,
+  [`results/r640-go1.27-v0.9.1.json`](results/r640-go1.27-v0.9.1.json)):
+  server CPU per request moved by at most 4% for every framework and scenario
+  except goichi on `post` (+7%) and fiber on `many` (+9%, with fiber
+  unchanged), which is within the spread of a single run.
+- goichi v0.11.0 (2026-12-10,
+  [`results/r640-go1.27-v0.11.0.json`](results/r640-go1.27-v0.11.0.json)):
+  server CPU per request is within 3% of the v0.7.0 table for every framework
+  and scenario. goichi served 2–10% more requests than in the v0.9.1 rerun,
+  but fiber, unchanged, gained 0.5–9% in the same run while gin and Laravel
+  for Go stayed within 1.6%, so the gain belongs to the fasthttp group's
+  run-to-run drift, not to goichi. In-process, goichi's allocations are
+  unchanged on every scenario.
 
 ![HTTP throughput](docs/throughput.svg)
 
