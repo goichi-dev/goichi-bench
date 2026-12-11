@@ -58,14 +58,16 @@ Go 1.26.4, are in [`results/r640-v0.7.0.json`](results/r640-v0.7.0.json); see
 [Go 1.26 to Go 1.27](#go-126-to-go-127) for why the two are not compared as if
 only the frameworks differed.
 
-The module now pins goichi v0.12.0. v0.8.0 and v0.9.0 added APIs (cookies,
+The module now pins goichi v0.16.0. v0.8.0 and v0.9.0 added APIs (cookies,
 files, redirects, server-sent events, `App.Test`) and v0.9.1 only updated a
 dependency of the MQTT client; none of them changed the request path these
 scenarios take. v0.10.0 and v0.11.0 add one field assignment and a
 route-pattern wrapper (about 6 ns) to that path, and v0.12.0 changes it only
-by moving every fasthttp framework here to fasthttp v1.82.0. Two reruns of the
+by moving every fasthttp framework here to fasthttp v1.82.0. v0.13.0 to v0.16.0
+add a deferred check to the router's error path and make `Context.JSON`
+reset the body before writing it. Two reruns of the
 same six frameworks on Go 1.27.4 agree with the v0.7.0 tables, so they stand,
-and fasthttp v1.82.0 was measured on its own:
+and fasthttp v1.82.0 and goichi v0.16.0 were measured on their own:
 
 - goichi v0.9.1 (2026-12-09,
   [`results/r640-go1.27-v0.9.1.json`](results/r640-go1.27-v0.9.1.json)):
@@ -94,6 +96,20 @@ and fasthttp v1.82.0 was measured on its own:
   at its first check for a JSON body, and atreugo and fiber moved by 0.2% and
   0.5% on `post`, so the cause is not identified; it is 0.4 µs per request.
   Throughput moved within 3% either way.
+- goichi v0.16.0 against v0.12.0 (2026-12-11,
+  [`results/ab-v0.12.0-v0.16.0/`](results/ab-v0.12.0-v0.16.0/)): Go 1.27.5,
+  goichi, fiber and gin, alternated as v0.12.0, v0.16.0, v0.16.0, v0.12.0,
+  v0.12.0. A run was dropped whenever the host got busy during it: the first
+  v0.16.0 run was repeated after an image build overlapped it, and a sixth run,
+  v0.16.0, was dropped all three times it was tried because of short load
+  spikes, so v0.16.0 has two runs and v0.12.0 three. The controls moved too: gin used 0.6–1.8% less
+  server CPU per request in the v0.16.0 runs and fiber 1.4% less to 3.2% more,
+  with fiber unchanged. goichi used 0.6% less to 3.9% more; against fiber, the
+  other fasthttp framework in the same runs, that is between 2.0% less and 2.6%
+  more on every scenario, and `post`, the largest raw change (+3.9%), is 0.7%
+  above fiber's own +3.2%. No change attributable to goichi is visible; on a
+  laptop, the router's request path measured 1–2 ns slower with the same
+  allocations, which is below what these runs can resolve.
 
 ![HTTP throughput](docs/throughput.svg)
 
