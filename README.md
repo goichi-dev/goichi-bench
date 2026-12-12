@@ -58,7 +58,7 @@ Go 1.26.4, are in [`results/r640-v0.7.0.json`](results/r640-v0.7.0.json); see
 [Go 1.26 to Go 1.27](#go-126-to-go-127) for why the two are not compared as if
 only the frameworks differed.
 
-The module now pins goichi v0.18.0. v0.8.0 and v0.9.0 added APIs (cookies,
+The module now pins goichi v0.19.0. v0.8.0 and v0.9.0 added APIs (cookies,
 files, redirects, server-sent events, `App.Test`) and v0.9.1 only updated a
 dependency of the MQTT client; none of them changed the request path these
 scenarios take. v0.10.0 and v0.11.0 add one field assignment and a
@@ -67,7 +67,9 @@ by moving every fasthttp framework here to fasthttp v1.82.0. v0.13.0 to v0.16.0
 add a deferred check to the router's error path and make `Context.JSON`
 reset the body before writing it, and v0.17.0 only adds sessions and uploads,
 which no scenario uses. v0.18.0 adds one field assignment to that path and
-changes CORS and the `Timeout` middleware, which no scenario uses. Reruns of the same six frameworks with goichi
+changes CORS and the `Timeout` middleware, which no scenario uses. v0.19.0
+leaves that path alone but no longer sends `Server: fasthttp`, so its responses
+are 18 bytes shorter. Reruns of the same six frameworks with goichi
 v0.9.1, v0.11.0 and v0.16.0 agree with the v0.7.0 tables, so they stand,
 and fasthttp v1.82.0 and goichi v0.16.0 were measured on their own:
 
