@@ -65,8 +65,8 @@ scenarios take. v0.10.0 and v0.11.0 add one field assignment and a
 route-pattern wrapper (about 6 ns) to that path, and v0.12.0 changes it only
 by moving every fasthttp framework here to fasthttp v1.82.0. v0.13.0 to v0.16.0
 add a deferred check to the router's error path and make `Context.JSON`
-reset the body before writing it. Two reruns of the
-same six frameworks on Go 1.27.4 agree with the v0.7.0 tables, so they stand,
+reset the body before writing it. Reruns of the same six frameworks with goichi
+v0.9.1, v0.11.0 and v0.16.0 agree with the v0.7.0 tables, so they stand,
 and fasthttp v1.82.0 and goichi v0.16.0 were measured on their own:
 
 - goichi v0.9.1 (2026-12-09,
@@ -110,6 +110,17 @@ and fasthttp v1.82.0 and goichi v0.16.0 were measured on their own:
   above fiber's own +3.2%. No change attributable to goichi is visible; on a
   laptop, the router's request path measured 1–2 ns slower with the same
   allocations, which is below what these runs can resolve.
+- goichi v0.16.0, all six frameworks (2026-12-12, two runs,
+  [`results/r640-go1.27-v0.16.0-1.json`](results/r640-go1.27-v0.16.0-1.json) and
+  [`-2.json`](results/r640-go1.27-v0.16.0-2.json)): Go 1.27.5 and fasthttp
+  v1.82.0; a third run was dropped because the host got busy during it. The mean
+  server CPU per request is within 4% of the v0.7.0 table for every framework
+  and scenario (goichi 1.7% less to 2.4% more). In-process, goichi takes 4–11%
+  longer than in the v0.7.0 and v0.11.0 runs with the same allocations, while
+  fiber and gin did not move. That comes from fasthttp v1.82.0, not from goichi:
+  its `ResponseHeader.SetCanonical` now also checks the header name, and goichi's
+  default `SecurityHeaders` calls it three times per request. It is about 0.1 µs
+  per request on this host and does not show over HTTP.
 
 ![HTTP throughput](docs/throughput.svg)
 
