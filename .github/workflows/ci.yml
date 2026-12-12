@@ -12,10 +12,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: build (go ${{ matrix.go }})
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -27,6 +32,7 @@ jobs:
         with:
           go-version: ${{ matrix.go }}
           check-latest: true
+          cache: ${{ github.ref == 'refs/heads/master' }}
 
       - name: gofmt
         run: |
@@ -54,6 +60,7 @@ jobs:
   smoke:
     name: smoke run
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Laravel for Go needs Go 1.27, and a run builds every Go framework with
@@ -62,6 +69,7 @@ jobs:
         with:
           go-version: '1.27'
           check-latest: true
+          cache: ${{ github.ref == 'refs/heads/master' }}
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: stable
@@ -83,18 +91,21 @@ jobs:
 
   staticcheck:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.26'
           check-latest: true
+          cache: ${{ github.ref == 'refs/heads/master' }}
       - name: staticcheck
         run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
 
   laravel:
     name: laravel
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: laravel
@@ -104,6 +115,7 @@ jobs:
         with:
           go-version: '1.27'
           check-latest: true
+          cache: ${{ github.ref == 'refs/heads/master' }}
           cache-dependency-path: laravel/go.sum
       - name: gofmt
         run: test -z "$(gofmt -l .)"
@@ -119,6 +131,7 @@ jobs:
   rust:
     name: rust
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: rust
