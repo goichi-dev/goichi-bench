@@ -820,6 +820,36 @@ go run ./cmd/goichi-bench -frameworks goichi -out results/goichi-dev.json
 go mod edit -dropreplace github.com/goichi-dev/goichi
 ```
 
+## goichi-orm against GORM, sqlx and pgx
+
+[`orm/`](orm) is a separate module that measures
+[goichi-orm](https://github.com/goichi-dev/goichi-orm) next to plain
+`database/sql`, sqlx, GORM and (on Postgres) native pgx: one row by id, a page
+of 100, `IN` with 10 ids, one insert, an insert of 100 rows and an update. No
+results are published yet.
+
+```bash
+cd orm
+go test -run '^$' -bench Overhead .   # the library alone, on a fake driver
+export GOICHI_BENCH_POSTGRES="postgres://user:pass@localhost:5432/scratch?sslmode=disable"
+export GOICHI_BENCH_MYSQL="user:pass@tcp(localhost:3306)/scratch?parseTime=true&loc=UTC"
+export GOICHI_BENCH_MARIADB="user:pass@tcp(localhost:3307)/scratch?parseTime=true&loc=UTC"
+go test .                             # every library reads and writes the same rows
+go test -run '^$' -bench Database .   # on the databases that are set
+```
+
+Use scratch databases: the table `patients` in them is dropped.
+
+- The libraries share one `*sql.DB` and one driver (pgx's `stdlib`,
+  go-sql-driver/mysql); only `pgx` uses its own pool.
+- GORM runs with `SkipDefaultTransaction` and no logger, its fast settings.
+  It reads the keys of a 100-row insert back on Postgres and MariaDB; the
+  others do not.
+- `Overhead` answers from memory, so it shows what a library adds per call,
+  not what a request costs: with a real database the round trip dominates.
+- `GOICHI_BENCH_ROTATE=n` starts with another library, to spread ordering
+  effects over several runs.
+
 ## How the comparison is kept honest
 
 **Every framework returns the same bytes.** Before any timing, each server is
@@ -915,6 +945,7 @@ internal/apps      one REST application per framework, identical routes
 rust/              the same routes on goichi-rs, axum and Laravel for Rust
                    (one Cargo binary)
 laravel/           the same routes on Laravel for Go (its own Go 1.27 module)
+orm/               goichi-orm against database/sql, sqlx, GORM and pgx (its own module)
 internal/loadgen   HTTP load generator and latency histogram
 internal/micro     in-process measurement
 internal/procstat  another process's CPU time
