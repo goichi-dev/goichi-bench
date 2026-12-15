@@ -1,6 +1,6 @@
-// Package ormbench compares goichi-orm with database/sql, sqlx, GORM and
-// native pgx on the same table and the same operations, on Postgres, MySQL and
-// MariaDB.
+// Package ormbench compares goichi-orm with database/sql, sqlx, GORM,
+// uptrace/bun, ent and native pgx on the same table and the same operations, on
+// Postgres, MySQL and MariaDB.
 package ormbench
 
 import (
@@ -10,10 +10,18 @@ import (
 	"strings"
 	"time"
 
+	"entgo.io/ent/dialect"
+	entsql "entgo.io/ent/dialect/sql"
+	"github.com/goichi-dev/goichi-bench/orm/ent"
+	"github.com/goichi-dev/goichi-bench/orm/ent/patient"
 	orm "github.com/goichi-dev/goichi-orm"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jmoiron/sqlx"
+	"github.com/uptrace/bun"
+	"github.com/uptrace/bun/dialect/mysqldialect"
+	"github.com/uptrace/bun/dialect/pgdialect"
+	"github.com/uptrace/bun/schema"
 	"gorm.io/driver/mysql"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
@@ -42,7 +50,7 @@ var (
 
 // Patient is the row every library reads and writes.
 type Patient struct {
-	ID        int64          `db:"id" gorm:"primaryKey"`
+	ID        int64          `db:"id" gorm:"primaryKey" bun:"id,pk,autoincrement"`
 	Name      string         `db:"name"`
 	Hosp      string         `db:"hosp"`
 	Email     sql.NullString `db:"email"`
@@ -86,14 +94,23 @@ type gormStore struct{ db *gorm.DB }
 
 type goichiStore struct{ db *orm.DB }
 
+type bunStore struct{ db *bun.DB }
+
+type entStore struct{ db *ent.Client }
+
 type pgxStore struct{ db *pgxpool.Pool }
 
-func sqlStores(db *sql.DB, d orm.Dialect) ([]named, error) {
+// sqlStores makes the stores that run on database/sql. bunDB is db, or on
+// Postgres a connection without prepared statements: bun writes the values
+// into the SQL itself, and its documentation turns them off.
+func sqlStores(db, bunDB *sql.DB, d orm.Dialect) ([]named, error) {
 	q, driver := postgresSQL, "pgx"
 	dialector := postgres.New(postgres.Config{Conn: db})
+	entDialect, bunDialect := dialect.Postgres, schema.Dialect(pgdialect.New())
 	if d != orm.Postgres {
 		q, driver = mysqlSQL, "mysql"
 		dialector = mysql.New(mysql.Config{Conn: db})
+		entDialect, bunDialect = dialect.MySQL, mysqldialect.New()
 	}
 	g, err := gorm.Open(dialector, &gorm.Config{
 		Logger:                 logger.Discard,
@@ -108,6 +125,8 @@ func sqlStores(db *sql.DB, d orm.Dialect) ([]named, error) {
 		{"goichi-orm", goichiStore{orm.New(db, d)}},
 		{"sqlx", sqlxStore{sqlx.NewDb(db, driver), q}},
 		{"gorm", gormStore{g}},
+		{"bun", bunStore{bun.NewDB(bunDB, bunDialect)}},
+		{"ent", entStore{ent.NewClient(ent.Driver(entsql.OpenDB(entDialect, db)))}},
 	}, nil
 }
 
@@ -308,6 +327,93 @@ func (s gormStore) InsertAll(ctx context.Context, rows []Patient) error {
 
 func (s gormStore) Update(ctx context.Context, p *Patient) error {
 	return s.db.WithContext(ctx).Model(p).Select("name", "email").Updates(p).Error
+}
+
+func (s bunStore) ByID(ctx context.Context, id int64) (p Patient, err error) {
+	err = s.db.NewSelect().Model(&p).Where("id = ?", id).Scan(ctx)
+	return p, err
+}
+
+func (s bunStore) Page(ctx context.Context, hosp string, limit int) (out []Patient, err error) {
+	err = s.db.NewSelect().Model(&out).Where("hosp = ?", hosp).Order("id").Limit(int64(limit)).Scan(ctx)
+	return out, err
+}
+
+func (s bunStore) ByIDs(ctx context.Context, ids []int64) (out []Patient, err error) {
+	err = s.db.NewSelect().Model(&out).Where("id IN (?)", bun.List(ids)).Order("id").Scan(ctx)
+	return out, err
+}
+
+func (s bunStore) Insert(ctx context.Context, p *Patient) error {
+	_, err := s.db.NewInsert().Model(p).Exec(ctx)
+	return err
+}
+
+func (s bunStore) InsertAll(ctx context.Context, rows []Patient) error {
+	_, err := s.db.NewInsert().Model(&rows).Exec(ctx)
+	return err
+}
+
+func (s bunStore) Update(ctx context.Context, p *Patient) error {
+	_, err := s.db.NewUpdate().Model(p).Column("name", "email").WherePK().Exec(ctx)
+	return err
+}
+
+func fromEnt(p *ent.Patient) Patient {
+	return Patient{ID: p.ID, Name: p.Name, Hosp: p.Hosp, Email: p.Email, CreatedAt: p.CreatedAt}
+}
+
+func (s entStore) list(ctx context.Context, q *ent.PatientQuery) ([]Patient, error) {
+	rows, err := q.Order(patient.ByID()).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]Patient, len(rows))
+	for i, p := range rows {
+		out[i] = fromEnt(p)
+	}
+	return out, nil
+}
+
+func (s entStore) ByID(ctx context.Context, id int64) (Patient, error) {
+	p, err := s.db.Patient.Get(ctx, id)
+	if err != nil {
+		return Patient{}, err
+	}
+	return fromEnt(p), nil
+}
+
+func (s entStore) Page(ctx context.Context, hosp string, limit int) ([]Patient, error) {
+	return s.list(ctx, s.db.Patient.Query().Where(patient.Hosp(hosp)).Limit(limit))
+}
+
+func (s entStore) ByIDs(ctx context.Context, ids []int64) ([]Patient, error) {
+	return s.list(ctx, s.db.Patient.Query().Where(patient.IDIn(ids...)))
+}
+
+func (s entStore) create(p *Patient) *ent.PatientCreate {
+	return s.db.Patient.Create().SetName(p.Name).SetHosp(p.Hosp).SetEmail(p.Email).SetCreatedAt(p.CreatedAt)
+}
+
+func (s entStore) Insert(ctx context.Context, p *Patient) error {
+	row, err := s.create(p).Save(ctx)
+	if err != nil {
+		return err
+	}
+	p.ID = row.ID
+	return nil
+}
+
+func (s entStore) InsertAll(ctx context.Context, rows []Patient) error {
+	creates := make([]*ent.PatientCreate, len(rows))
+	for i := range rows {
+		creates[i] = s.create(&rows[i])
+	}
+	return s.db.Patient.CreateBulk(creates...).Exec(ctx)
+}
+
+func (s entStore) Update(ctx context.Context, p *Patient) error {
+	return s.db.Patient.Update().Where(patient.ID(p.ID)).SetName(p.Name).SetEmail(p.Email).Exec(ctx)
 }
 
 func (s pgxStore) ByID(ctx context.Context, id int64) (Patient, error) {
