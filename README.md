@@ -75,8 +75,8 @@ cannot be read is answered. v0.21.0 adds one pointer to `Context` and a nil
 check when the router releases it; `Bind` reads the body in the branch that
 uses it, and its other changes (`WrapHTTP`, the request context, multipart
 bodies) are on paths no scenario takes. Reruns of the same six frameworks with goichi
-v0.9.1, v0.11.0 and v0.16.0 agree with the v0.7.0 tables, so they stand,
-and fasthttp v1.82.0 and goichi v0.16.0 were measured on their own:
+v0.9.1, v0.11.0, v0.16.0 and v0.21.0 agree with the v0.7.0 tables, so they stand,
+and fasthttp v1.82.0, goichi v0.16.0 and goichi v0.21.0 were measured on their own:
 
 - goichi v0.9.1 (2026-12-09,
   [`results/r640-go1.27-v0.9.1.json`](results/r640-go1.27-v0.9.1.json)):
@@ -130,6 +130,24 @@ and fasthttp v1.82.0 and goichi v0.16.0 were measured on their own:
   its `ResponseHeader.SetCanonical` now also checks the header name, and goichi's
   default `SecurityHeaders` calls it three times per request. It is about 0.1 µs
   per request on this host and does not show over HTTP.
+- goichi v0.21.0 against v0.20.0 (2026-12-15,
+  [`results/ab-v0.20.0-v0.21.0/`](results/ab-v0.20.0-v0.21.0/)): Go 1.27.5,
+  goichi alone over HTTP, alternated as v0.20.0, v0.21.0, v0.21.0, v0.20.0,
+  v0.20.0, v0.21.0; no run was dropped. A CI job of another project on the host
+  used up to 1.4 cores for about a minute during the third v0.20.0 run, whose
+  figures match the other two. On five scenarios the mean server CPU per request
+  moved by 0.9% or less (`param` +0.1%, `params3` +0.8%, `json` −0.2%, `post`
+  −0.9%, `many` −0.4%). On `static` all three v0.21.0 runs used more than all
+  three v0.20.0 runs: 12.84–13.11 µs against 12.68–12.79 µs, +2.3% or 0.3 µs,
+  and 2.8% fewer requests. These runs had no control framework, and in-process
+  `static` takes 32 ns longer than in the v0.16.0 runs, a tenth of that gap, so
+  the cause is not identified.
+- goichi v0.21.0, the five default frameworks (2026-12-15,
+  [`results/r640-go1.27-v0.21.0.json`](results/r640-go1.27-v0.21.0.json)): Go
+  1.27.5. Server CPU per request is within 2.5% of the v0.7.0 table for
+  atreugo, fiber, gin and Laravel for Go on every scenario, and goichi uses 0.3%
+  less to 4.3% more (`static` +3.9%, `post` +4.3%), the largest change in this
+  run. In-process, goichi's allocations are unchanged on every scenario.
 
 ![HTTP throughput](docs/throughput.svg)
 
@@ -437,6 +455,30 @@ differences under that are ties.
   goichi-rs's connection limits added in 0.0.4, the two tables are not directly
   comparable.
 - The servers stayed within their two cores (1.3–2.0 cores busy).
+
+Rerun with goichi-rs 0.0.9 on 2026-12-15, rustc 1.100.1, with goichi v0.21.0
+in the same runs as the Go reference: four rounds of 10 seconds per scenario,
+each round in a different order, no round discarded:
+[`results/ab-rust-0.0.9/`](results/ab-rust-0.0.9/). Medians of the four
+rounds; every response passed the correctness gate and no request failed.
+
+| scenario | req/s goichi | req/s goichi-rs | req/s axum | req/s actix | µs CPU/req goichi | goichi-rs | axum | actix |
+|---|---|---|---|---|---|---|---|---|
+| `static` | 102,529 | 94,173 | 100,030 | 125,371 | 12.9 | 14.1 | 13.2 | 11.9 |
+| `param` | 96,469 | 90,053 | 92,450 | 97,875 | 13.8 | 14.6 | 14.2 | 14.3 |
+| `params3` | 93,889 | 84,041 | 84,845 | 74,079 | 14.2 | 15.9 | 16.1 | 21.3 |
+| `json` | 90,871 | 90,175 | 94,390 | 110,579 | 14.9 | 14.7 | 13.8 | 12.9 |
+| `post` | 83,824 | 81,581 | 79,027 | 86,535 | 17.0 | 16.9 | 18.0 | 16.7 |
+| `many` | 94,901 | 87,733 | 90,762 | 7,693 | 14.0 | 15.1 | 14.5 | 254.0 |
+
+goichi-rs's CPU figures moved by up to 9.1% across the rounds, the others' by up
+to 3.9%. Against axum, goichi-rs is within 4% on `param`, `params3` and `many`,
+costs 7% more on `static` and `json` and 6% less on `post`, all inside its own
+spread. Against the 0.0.5 run all three Rust frameworks use less server CPU per
+request: goichi-rs 3–8% on every scenario, axum 3–8% on all but `static`
+(+1.5%), actix up to 5% on all but `static` (+0.8%), so most of goichi-rs's change belongs to the run, not
+to goichi-rs. goichi, on fasthttp, uses the least CPU of the four on `param`,
+`params3` and `many`.
 
 ### What v0.6.1 changed
 

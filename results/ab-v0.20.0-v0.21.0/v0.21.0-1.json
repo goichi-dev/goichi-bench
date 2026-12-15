@@ -1,0 +1,188 @@
+{
+  "schema": "goichi-bench/v1",
+  "run_at": "2026-12-15T00:54:42.045892462+07:00",
+  "env": {
+    "go_version": "go1.27.5",
+    "os": "linux",
+    "arch": "amd64",
+    "num_cpu": 4,
+    "cpu_model": "Intel(R) Xeon(R) Gold 6138 CPU @ 2.00GHz",
+    "framework_versions": {
+      "atreugo": "v11.13.2",
+      "chi": "v5.5.0",
+      "echo": "v4.16.6",
+      "fiber": "v3.4.0",
+      "gin": "v1.12.0",
+      "goichi": "v0.21.0"
+    },
+    "server_gomaxprocs": 2,
+    "client_gomaxprocs": 2
+  },
+  "load_config": {
+    "connections": 64,
+    "warmup_sec": 2,
+    "duration_sec": 5,
+    "host": "127.0.0.1"
+  },
+  "correctness_gate": [
+    {
+      "framework": "goichi",
+      "scenario": "static",
+      "status": 200,
+      "ok": true,
+      "want": "pong"
+    },
+    {
+      "framework": "goichi",
+      "scenario": "param",
+      "status": 200,
+      "ok": true,
+      "want": "{\"id\":\"4242\"}"
+    },
+    {
+      "framework": "goichi",
+      "scenario": "params3",
+      "status": 200,
+      "ok": true,
+      "want": "{\"user\":\"4242\",\"post\":\"77\",\"comment\":\"9\"}"
+    },
+    {
+      "framework": "goichi",
+      "scenario": "json",
+      "status": 200,
+      "ok": true,
+      "want": "{\"id\":1,\"name\":\"Somchai Jaidee\",\"email\":\"somchai@example.com\",\"active\":true,\"balance\":1234.56,\"tags\":[\"staff\",\"verified\",\"th\"]}"
+    },
+    {
+      "framework": "goichi",
+      "scenario": "post",
+      "status": 200,
+      "ok": true,
+      "want": "{\"name\":\"Somchai Jaidee\",\"email\":\"somchai@example.com\",\"age\":37}"
+    },
+    {
+      "framework": "goichi",
+      "scenario": "many",
+      "status": 200,
+      "ok": true,
+      "want": "{\"id\":\"4242\"}"
+    }
+  ],
+  "micro": null,
+  "http": [
+    {
+      "framework": "goichi",
+      "scenario": "static",
+      "rps": 103174.13400864955,
+      "requests": 516320,
+      "errors": 0,
+      "non_ok": 0,
+      "p50_ms": 0.551,
+      "p90_ms": 1.12,
+      "p99_ms": 1.78,
+      "max_ms": 6.183105,
+      "bytes_in": 2065280,
+      "server_cpu_us_per_req": 12.840873876665635,
+      "server_cores_busy": 1.3248460421392672,
+      "client_cpu_us_per_req": 12.627827703749613,
+      "client_cores_busy": 1.3028651877447996,
+      "repeats": 3,
+      "spread_pct": 0.8510947954687882
+    },
+    {
+      "framework": "goichi",
+      "scenario": "param",
+      "rps": 95286.03786348156,
+      "requests": 477056,
+      "errors": 0,
+      "non_ok": 0,
+      "p50_ms": 0.585,
+      "p90_ms": 1.23,
+      "p99_ms": 1.97,
+      "max_ms": 8.036336,
+      "bytes_in": 6678784,
+      "server_cpu_us_per_req": 13.688120472229675,
+      "server_cores_busy": 1.3042867655967738,
+      "client_cpu_us_per_req": 12.933492084786693,
+      "client_cores_busy": 1.2323812164980237,
+      "repeats": 3,
+      "spread_pct": 1.6197835124938098
+    },
+    {
+      "framework": "goichi",
+      "scenario": "params3",
+      "rps": 95433.84247820535,
+      "requests": 477792,
+      "errors": 0,
+      "non_ok": 0,
+      "p50_ms": 0.587,
+      "p90_ms": 1.23,
+      "p99_ms": 1.99,
+      "max_ms": 7.143423,
+      "bytes_in": 20067264,
+      "server_cpu_us_per_req": 14.085627218538612,
+      "server_cores_busy": 1.3442455291807356,
+      "client_cpu_us_per_req": 12.829850646306342,
+      "client_cores_busy": 1.2244019455985005,
+      "repeats": 3,
+      "spread_pct": 1.8857393997145995
+    },
+    {
+      "framework": "goichi",
+      "scenario": "json",
+      "rps": 91061.17009120717,
+      "requests": 456032,
+      "errors": 0,
+      "non_ok": 0,
+      "p50_ms": 0.6,
+      "p90_ms": 1.29,
+      "p99_ms": 2.2,
+      "max_ms": 10.669858,
+      "bytes_in": 58372096,
+      "server_cpu_us_per_req": 14.911234299347415,
+      "server_cores_busy": 1.3578344428027171,
+      "client_cpu_us_per_req": 12.740334011648306,
+      "client_cores_busy": 1.1601497224534982,
+      "repeats": 3,
+      "spread_pct": 2.5633687454381167
+    },
+    {
+      "framework": "goichi",
+      "scenario": "post",
+      "rps": 83500.2271276137,
+      "requests": 417984,
+      "errors": 0,
+      "non_ok": 0,
+      "p50_ms": 0.656,
+      "p90_ms": 1.4,
+      "p99_ms": 2.4,
+      "max_ms": 8.990993,
+      "bytes_in": 27168960,
+      "server_cpu_us_per_req": 16.96237176542643,
+      "server_cores_busy": 1.4163618950361285,
+      "client_cpu_us_per_req": 13.18232276833563,
+      "client_cores_busy": 1.1007269452255384,
+      "repeats": 3,
+      "spread_pct": 2.6661673660282816
+    },
+    {
+      "framework": "goichi",
+      "scenario": "many",
+      "rps": 97423.2787184408,
+      "requests": 487584,
+      "errors": 0,
+      "non_ok": 0,
+      "p50_ms": 0.576,
+      "p90_ms": 1.2,
+      "p99_ms": 1.93,
+      "max_ms": 7.147314,
+      "bytes_in": 6826176,
+      "server_cpu_us_per_req": 13.82325917175297,
+      "server_cores_busy": 1.3467072310869326,
+      "client_cpu_us_per_req": 12.818304128109208,
+      "client_cores_busy": 1.2488012157705235,
+      "repeats": 3,
+      "spread_pct": 2.747824049503613
+    }
+  ]
+}
