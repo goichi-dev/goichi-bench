@@ -12,8 +12,9 @@ import (
 
 	_ "github.com/go-sql-driver/mysql"
 	orm "github.com/goichi-dev/goichi-orm"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-	_ "github.com/jackc/pgx/v5/stdlib"
+	"github.com/jackc/pgx/v5/stdlib"
 )
 
 const (
@@ -108,7 +109,7 @@ func fakeStores(tb testing.TB) ([]named, *fakeDB) {
 	fake := &fakeDB{rows: 1}
 	db := sql.OpenDB(fake)
 	tb.Cleanup(func() { db.Close() })
-	stores, err := sqlStores(db, orm.Postgres)
+	stores, err := sqlStores(db, db, orm.Postgres)
 	if err != nil {
 		tb.Fatal(err)
 	}
@@ -126,7 +127,17 @@ func (sv server) open(tb testing.TB) ([]named, *sql.DB) {
 		tb.Fatal(err)
 	}
 	tb.Cleanup(func() { db.Close() })
-	stores, err := sqlStores(db, sv.dialect)
+	bunDB := db
+	if sv.dialect == orm.Postgres {
+		cfg, err := pgx.ParseConfig(dsn)
+		if err != nil {
+			tb.Fatal(err)
+		}
+		cfg.DefaultQueryExecMode = pgx.QueryExecModeSimpleProtocol
+		bunDB = stdlib.OpenDB(*cfg)
+		tb.Cleanup(func() { bunDB.Close() })
+	}
+	stores, err := sqlStores(db, bunDB, sv.dialect)
 	if err != nil {
 		tb.Fatal(err)
 	}
