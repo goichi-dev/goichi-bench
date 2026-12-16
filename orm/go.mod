@@ -5,7 +5,7 @@ go 1.27.0
 require (
 	entgo.io/ent v0.14.6
 	github.com/go-sql-driver/mysql v1.11.0
-	github.com/goichi-dev/goichi-orm v0.0.0-20261216023859-29794e4e6f46
+	github.com/goichi-dev/goichi-orm v0.0.0-20261216070746-6978c33bb657
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/jmoiron/sqlx v1.4.0
 	github.com/uptrace/bun v1.3.0
