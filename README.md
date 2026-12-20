@@ -856,14 +856,14 @@ Use scratch databases: the table `patients` in them is dropped.
 - `GOICHI_BENCH_ROTATE=n` starts with another library, to spread ordering
   effects over several runs.
 
-### Results: goichi-orm 6978c33 on the R640
+### Results: goichi-orm v0.1.0 on the R640
 
 Two nights on the R640 (2026-12-17 and 2026-12-18), 12 rounds each, every
 round starting with another library (`GOICHI_BENCH_ROTATE`), 2 s per
 benchmark. The benchmark ran on 4 pinned threads (`taskset -c 33,35,37,39`,
 `GOMAXPROCS=4`), the databases in Docker on 4 others (`--cpuset-cpus
 41,43,45,47`, data on tmpfs): Postgres 17, MySQL 8.4, MariaDB 11.4. Built by
-Go 1.27.5 with goichi-orm 6978c33, sqlx 1.4.0, GORM 1.31.2, bun 1.3.0, ent
+Go 1.27.5 with goichi-orm 6978c33 (the code of v0.1.0), sqlx 1.4.0, GORM 1.31.2, bun 1.3.0, ent
 0.14.6, pgx 5.13.0 and go-sql-driver/mysql 1.11.0. Each round first checked
 that every library reads and writes the same rows, on all three databases.
 
