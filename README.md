@@ -826,8 +826,7 @@ go mod edit -dropreplace github.com/goichi-dev/goichi
 [goichi-orm](https://github.com/goichi-dev/goichi-orm) next to plain
 `database/sql`, sqlx, GORM, [bun](https://github.com/uptrace/bun) (the Go ORM,
 not the JavaScript runtime), [ent](https://entgo.io) and, on Postgres, native
-pgx: one row by id, a page of 100, `IN` with 10 ids, one insert, an insert of 100 rows and an update. No
-results are published yet.
+pgx: one row by id, a page of 100, `IN` with 10 ids, one insert, an insert of 100 rows and an update.
 
 ```bash
 cd orm
@@ -856,6 +855,76 @@ Use scratch databases: the table `patients` in them is dropped.
   not what a request costs: with a real database the round trip dominates.
 - `GOICHI_BENCH_ROTATE=n` starts with another library, to spread ordering
   effects over several runs.
+
+### Results: goichi-orm 6978c33 on the R640
+
+Two nights on the R640 (2026-12-17 and 2026-12-18), 12 rounds each, every
+round starting with another library (`GOICHI_BENCH_ROTATE`), 2 s per
+benchmark. The benchmark ran on 4 pinned threads (`taskset -c 33,35,37,39`,
+`GOMAXPROCS=4`), the databases in Docker on 4 others (`--cpuset-cpus
+41,43,45,47`, data on tmpfs): Postgres 17, MySQL 8.4, MariaDB 11.4. Built by
+Go 1.27.5 with goichi-orm 6978c33, sqlx 1.4.0, GORM 1.31.2, bun 1.3.0, ent
+0.14.6, pgx 5.13.0 and go-sql-driver/mysql 1.11.0. Each round first checked
+that every library reads and writes the same rows, on all three databases.
+
+The two nights agree: benchstat finds the geometric mean of the times 0.06%
+apart, and only 4 of 150 benchmarks differ significantly, none by more than
+1.9%. The tables give the median of all 24 rounds, its ratio to plain
+`database/sql`, and the allocations per call. Raw rounds, the load samples
+taken every 5 s during each round, and the comparison of the nights are in
+[`results/orm-r640-6978c33`](results/orm-r640-6978c33).
+
+**Postgres**
+
+| | database/sql | goichi-orm | sqlx | GORM | bun | ent | pgx |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| ByID | 90 µs ×1.00, 30 | 95 µs ×1.05, 38 | 94 µs ×1.04, 35 | 111 µs ×1.23, 78 | 158 µs ×1.74, 43 | 109 µs ×1.20, 106 | 90 µs ×1.00, 15 |
+| Page100 | 541 µs ×1.00, 765 | 570 µs ×1.05, 672 | 605 µs ×1.12, 870 | 821 µs ×1.52, 1441 | 713 µs ×1.32, 781 | 570 µs ×1.05, 1450 | 514 µs ×0.95, 651 |
+| In10 | 135 µs ×1.00, 104 | 142 µs ×1.05, 115 | 146 µs ×1.09, 132 | 177 µs ×1.31, 226 | 274 µs ×2.04, 120 | 161 µs ×1.19, 266 | 130 µs ×0.97, 79 |
+| Insert | 92 µs ×1.00, 21 | 94 µs ×1.03, 24 | 97 µs ×1.05, 33 | 110 µs ×1.20, 63 | 166 µs ×1.81, 28 | 101 µs ×1.10, 75 | 90 µs ×0.98, 13 |
+| Insert100 | 1429 µs ×1.00, 937 | 1505 µs ×1.05, 632 | 1506 µs ×1.05, 452 | 1765 µs ×1.24, 1376 | 4527 µs ×3.17, 828 | 1933 µs ×1.35, 3986 | 1414 µs ×0.99, 934 |
+| Update | 115 µs ×1.00, 9 | 118 µs ×1.03, 17 | 119 µs ×1.04, 19 | 132 µs ×1.15, 56 | 168 µs ×1.47, 12 | 125 µs ×1.09, 64 | 115 µs ×1.00, 7 |
+
+**MySQL**
+
+| | database/sql | goichi-orm | sqlx | GORM | bun | ent |
+|---|---:|---:|---:|---:|---:|---:|
+| ByID | 140 µs ×1.00, 28 | 144 µs ×1.02, 36 | 142 µs ×1.01, 33 | 164 µs ×1.17, 79 | 99 µs ×0.71, 34 | 166 µs ×1.19, 106 |
+| Page100 | 651 µs ×1.00, 466 | 680 µs ×1.04, 373 | 718 µs ×1.10, 571 | 975 µs ×1.50, 1442 | 747 µs ×1.15, 772 | 776 µs ×1.19, 1450 |
+| In10 | 233 µs ×1.00, 77 | 245 µs ×1.05, 88 | 245 µs ×1.05, 102 | 278 µs ×1.19, 229 | 190 µs ×0.82, 111 | 268 µs ×1.15, 258 |
+| Insert | 198 µs ×1.00, 19 | 208 µs ×1.05, 22 | 209 µs ×1.05, 31 | 220 µs ×1.11, 56 | 151 µs ×0.76, 20 | 212 µs ×1.07, 66 |
+| Insert100 | 2525 µs ×1.00, 619 | 2618 µs ×1.04, 616 | 2584 µs ×1.02, 433 | 2666 µs ×1.06, 1045 | 2123 µs ×0.84, 717 | 2835 µs ×1.12, 2960 |
+| Update | 134 µs ×1.00, 17 | 142 µs ×1.05, 25 | 141 µs ×1.05, 27 | 153 µs ×1.14, 64 | 88 µs ×0.66, 17 | 150 µs ×1.11, 69 |
+
+**MariaDB**
+
+| | database/sql | goichi-orm | sqlx | GORM | bun | ent |
+|---|---:|---:|---:|---:|---:|---:|
+| ByID | 152 µs ×1.00, 28 | 163 µs ×1.07, 36 | 157 µs ×1.03, 33 | 178 µs ×1.17, 79 | 108 µs ×0.71, 34 | 181 µs ×1.18, 106 |
+| Page100 | 642 µs ×1.00, 466 | 675 µs ×1.05, 373 | 709 µs ×1.10, 571 | 961 µs ×1.50, 1442 | 741 µs ×1.15, 772 | 766 µs ×1.19, 1450 |
+| In10 | 252 µs ×1.00, 77 | 264 µs ×1.04, 88 | 267 µs ×1.06, 102 | 296 µs ×1.17, 229 | 205 µs ×0.81, 111 | 288 µs ×1.14, 258 |
+| Insert | 143 µs ×1.00, 19 | 151 µs ×1.06, 22 | 150 µs ×1.05, 31 | 173 µs ×1.21, 71 | 106 µs ×0.74, 28 | 152 µs ×1.06, 66 |
+| Insert100 | 1848 µs ×1.00, 619 | 1967 µs ×1.06, 616 | 1912 µs ×1.03, 433 | 2094 µs ×1.13, 1061 | 1959 µs ×1.06, 826 | 2140 µs ×1.16, 2960 |
+| Update | 144 µs ×1.00, 17 | 149 µs ×1.04, 25 | 151 µs ×1.05, 27 | 166 µs ×1.15, 64 | 95 µs ×0.66, 17 | 159 µs ×1.10, 69 |
+
+**Overhead**
+
+| | database/sql | goichi-orm | sqlx | GORM | bun | ent |
+|---|---:|---:|---:|---:|---:|---:|
+| ByID | 2.0 µs ×1.00, 9 | 4.4 µs ×2.24, 17 | 3.8 µs ×1.95, 14 | 15 µs ×7.48, 57 | 6.8 µs ×3.46, 15 | 13 µs ×6.68, 85 |
+| Page100 | 71 µs ×1.00, 216 | 97 µs ×1.36, 123 | 130 µs ×1.82, 321 | 318 µs ×4.45, 858 | 153 µs ×2.14, 225 | 141 µs ×1.98, 901 |
+| In10 | 11 µs ×1.00, 35 | 17 µs ×1.55, 46 | 20 µs ×1.83, 63 | 45 µs ×4.18, 153 | 24 µs ×2.21, 44 | 30 µs ×2.82, 197 |
+| Insert | 2.4 µs ×1.00, 13 | 3.8 µs ×1.59, 16 | 5.7 µs ×2.38, 25 | 14 µs ×6.06, 55 | 7.1 µs ×2.98, 18 | 8.8 µs ×3.68, 66 |
+| Insert100 | 95 µs ×1.00, 812 | 122 µs ×1.29, 507 | 156 µs ×1.65, 327 | 285 µs ×3.02, 1148 | 237 µs ×2.51, 717 | 458 µs ×4.85, 3658 |
+| Update | 1.2 µs ×1.00, 6 | 2.7 µs ×2.27, 14 | 3.5 µs ×2.95, 16 | 12 µs ×10.64, 53 | 4.7 µs ×4.00, 11 | 8.0 µs ×6.80, 61 |
+
+On a real database the round trip dominates. Above `database/sql`, goichi-orm
+takes 2 to 7 percent, sqlx 1 to 12, ent 5 to 35 and GORM 6 to 52; pgx on its own
+pool is up to 5% faster. bun is the fastest on most operations on MySQL and
+MariaDB because it skips the prepare round trip (see above), and the slowest on
+Postgres, over its own connection with the simple protocol. `Overhead` shows the
+libraries alone: goichi-orm adds the least of them on every operation but one
+row by id, where sqlx is a little faster.
 
 ## How the comparison is kept honest
 

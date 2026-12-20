@@ -1,0 +1,170 @@
+goos: linux
+goarch: amd64
+pkg: github.com/goichi-dev/goichi-bench/orm
+cpu: Intel(R) Xeon(R) Gold 6138 CPU @ 2.00GHz
+BenchmarkOverhead/ByID/ent-4         	  171380	     13315 ns/op	    3744 B/op	      85 allocs/op
+BenchmarkOverhead/ByID/database-sql-4         	 1234872	      1945 ns/op	     520 B/op	       9 allocs/op
+BenchmarkOverhead/ByID/goichi-orm-4           	  556648	      4347 ns/op	     928 B/op	      17 allocs/op
+BenchmarkOverhead/ByID/sqlx-4                 	  626298	      3791 ns/op	     808 B/op	      14 allocs/op
+BenchmarkOverhead/ByID/gorm-4                 	  162538	     14644 ns/op	    4511 B/op	      57 allocs/op
+BenchmarkOverhead/ByID/bun-4                  	  357214	      6705 ns/op	    5456 B/op	      15 allocs/op
+BenchmarkOverhead/Page100/ent-4               	   17120	    139943 ns/op	   52240 B/op	     901 allocs/op
+BenchmarkOverhead/Page100/database-sql-4      	   33633	     71191 ns/op	   36880 B/op	     216 allocs/op
+BenchmarkOverhead/Page100/goichi-orm-4        	   24711	     96934 ns/op	   27720 B/op	     123 allocs/op
+BenchmarkOverhead/Page100/sqlx-4              	   18504	    129481 ns/op	   39624 B/op	     321 allocs/op
+BenchmarkOverhead/Page100/gorm-4              	    7592	    315557 ns/op	   58254 B/op	     858 allocs/op
+BenchmarkOverhead/Page100/bun-4               	   15799	    151680 ns/op	   34768 B/op	     225 allocs/op
+BenchmarkOverhead/In10/ent-4                  	   80229	     30420 ns/op	   10616 B/op	     197 allocs/op
+BenchmarkOverhead/In10/database-sql-4         	  222822	     10745 ns/op	    5296 B/op	      35 allocs/op
+BenchmarkOverhead/In10/goichi-orm-4           	  144583	     16495 ns/op	    5280 B/op	      46 allocs/op
+BenchmarkOverhead/In10/sqlx-4                 	  122038	     19535 ns/op	    6336 B/op	      63 allocs/op
+BenchmarkOverhead/In10/gorm-4                 	   53724	     45102 ns/op	    9524 B/op	     153 allocs/op
+BenchmarkOverhead/In10/bun-4                  	  100940	     24192 ns/op	    9000 B/op	      44 allocs/op
+BenchmarkOverhead/Insert/ent-4                	  271369	      8721 ns/op	    2456 B/op	      66 allocs/op
+BenchmarkOverhead/Insert/database-sql-4       	 1000000	      2379 ns/op	     640 B/op	      13 allocs/op
+BenchmarkOverhead/Insert/goichi-orm-4         	  625054	      3830 ns/op	     872 B/op	      16 allocs/op
+BenchmarkOverhead/Insert/sqlx-4               	  422906	      5684 ns/op	    1216 B/op	      25 allocs/op
+BenchmarkOverhead/Insert/gorm-4               	  166004	     14537 ns/op	    5201 B/op	      55 allocs/op
+BenchmarkOverhead/Insert/bun-4                	  335218	      7099 ns/op	    5312 B/op	      18 allocs/op
+BenchmarkOverhead/Insert100/ent-4             	    5264	    457860 ns/op	  218409 B/op	    3658 allocs/op
+BenchmarkOverhead/Insert100/database-sql-4    	   25459	     94420 ns/op	   41891 B/op	     812 allocs/op
+BenchmarkOverhead/Insert100/goichi-orm-4      	   19778	    121649 ns/op	   42539 B/op	     507 allocs/op
+BenchmarkOverhead/Insert100/sqlx-4            	   15499	    154878 ns/op	   58442 B/op	     327 allocs/op
+BenchmarkOverhead/Insert100/gorm-4            	    8454	    284538 ns/op	   51157 B/op	    1148 allocs/op
+BenchmarkOverhead/Insert100/bun-4             	   10000	    237294 ns/op	   42208 B/op	     717 allocs/op
+BenchmarkOverhead/Update/ent-4                	  302692	      7917 ns/op	    2976 B/op	      61 allocs/op
+BenchmarkOverhead/Update/database-sql-4       	 1994356	      1186 ns/op	     312 B/op	       6 allocs/op
+BenchmarkOverhead/Update/goichi-orm-4         	  896626	      2664 ns/op	     576 B/op	      14 allocs/op
+BenchmarkOverhead/Update/sqlx-4               	  692778	      3475 ns/op	     696 B/op	      16 allocs/op
+BenchmarkOverhead/Update/gorm-4               	  194683	     12459 ns/op	    5352 B/op	      53 allocs/op
+BenchmarkOverhead/Update/bun-4                	  510505	      4658 ns/op	    5104 B/op	      11 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/goichi-dev/goichi-bench/orm
+cpu: Intel(R) Xeon(R) Gold 6138 CPU @ 2.00GHz
+BenchmarkDatabase/Postgres/ByID/bun-4         	   15117	    159568 ns/op	    6398 B/op	      43 allocs/op
+BenchmarkDatabase/Postgres/ByID/ent-4         	   21962	    108211 ns/op	    4488 B/op	     106 allocs/op
+BenchmarkDatabase/Postgres/ByID/pgx-4         	   26595	     89300 ns/op	     852 B/op	      15 allocs/op
+BenchmarkDatabase/Postgres/ByID/database-sql-4         	   26847	     89724 ns/op	    1264 B/op	      30 allocs/op
+BenchmarkDatabase/Postgres/ByID/goichi-orm-4           	   25501	     94795 ns/op	    1672 B/op	      38 allocs/op
+BenchmarkDatabase/Postgres/ByID/sqlx-4                 	   25297	     95038 ns/op	    1552 B/op	      35 allocs/op
+BenchmarkDatabase/Postgres/ByID/gorm-4                 	   21186	    112688 ns/op	    5283 B/op	      78 allocs/op
+BenchmarkDatabase/Postgres/Page100/bun-4               	    3322	    731517 ns/op	   42646 B/op	     781 allocs/op
+BenchmarkDatabase/Postgres/Page100/ent-4               	    4162	    577189 ns/op	   59864 B/op	    1450 allocs/op
+BenchmarkDatabase/Postgres/Page100/pgx-4               	    4279	    510495 ns/op	   49603 B/op	     651 allocs/op
+BenchmarkDatabase/Postgres/Page100/database-sql-4      	    4134	    535828 ns/op	   44520 B/op	     765 allocs/op
+BenchmarkDatabase/Postgres/Page100/goichi-orm-4        	    4129	    572658 ns/op	   35360 B/op	     672 allocs/op
+BenchmarkDatabase/Postgres/Page100/sqlx-4              	    3618	    605813 ns/op	   47264 B/op	     870 allocs/op
+BenchmarkDatabase/Postgres/Page100/gorm-4              	    2905	    811010 ns/op	   67520 B/op	    1441 allocs/op
+BenchmarkDatabase/Postgres/In10/bun-4                  	    8739	    271125 ns/op	   10620 B/op	     120 allocs/op
+BenchmarkDatabase/Postgres/In10/ent-4                  	   14996	    160459 ns/op	   12144 B/op	     266 allocs/op
+BenchmarkDatabase/Postgres/In10/pgx-4                  	   18320	    130810 ns/op	    6371 B/op	      79 allocs/op
+BenchmarkDatabase/Postgres/In10/database-sql-4         	   17625	    136117 ns/op	    6824 B/op	     104 allocs/op
+BenchmarkDatabase/Postgres/In10/goichi-orm-4           	   16814	    142984 ns/op	    6808 B/op	     115 allocs/op
+BenchmarkDatabase/Postgres/In10/sqlx-4                 	   16174	    149075 ns/op	    7864 B/op	     132 allocs/op
+BenchmarkDatabase/Postgres/In10/gorm-4                 	   13501	    178187 ns/op	   11211 B/op	     226 allocs/op
+BenchmarkDatabase/Postgres/Insert/bun-4                	   14254	    166988 ns/op	    5918 B/op	      28 allocs/op
+BenchmarkDatabase/Postgres/Insert/ent-4                	   23902	    100934 ns/op	    2968 B/op	      75 allocs/op
+BenchmarkDatabase/Postgres/Insert/pgx-4                	   26676	     91129 ns/op	     691 B/op	      13 allocs/op
+BenchmarkDatabase/Postgres/Insert/database-sql-4       	   26272	     91736 ns/op	    1136 B/op	      21 allocs/op
+BenchmarkDatabase/Postgres/Insert/goichi-orm-4         	   26020	     92494 ns/op	    1368 B/op	      24 allocs/op
+BenchmarkDatabase/Postgres/Insert/sqlx-4               	   24978	     95552 ns/op	    1711 B/op	      33 allocs/op
+BenchmarkDatabase/Postgres/Insert/gorm-4               	   21132	    111639 ns/op	    5698 B/op	      63 allocs/op
+BenchmarkDatabase/Postgres/Insert100/bun-4             	     511	   4682800 ns/op	   61036 B/op	     828 allocs/op
+BenchmarkDatabase/Postgres/Insert100/ent-4             	    1230	   1936698 ns/op	  292936 B/op	    3986 allocs/op
+BenchmarkDatabase/Postgres/Insert100/pgx-4             	    1591	   1406365 ns/op	   91601 B/op	     934 allocs/op
+BenchmarkDatabase/Postgres/Insert100/database-sql-4    	    1581	   1426760 ns/op	  114528 B/op	     937 allocs/op
+BenchmarkDatabase/Postgres/Insert100/goichi-orm-4      	    1478	   1529522 ns/op	  115176 B/op	     632 allocs/op
+BenchmarkDatabase/Postgres/Insert100/sqlx-4            	    1542	   1489240 ns/op	  131618 B/op	     452 allocs/op
+BenchmarkDatabase/Postgres/Insert100/gorm-4            	    1328	   1774505 ns/op	  124917 B/op	    1376 allocs/op
+BenchmarkDatabase/Postgres/Update/bun-4                	   13953	    170932 ns/op	    5112 B/op	      12 allocs/op
+BenchmarkDatabase/Postgres/Update/ent-4                	   18633	    126317 ns/op	    3120 B/op	      64 allocs/op
+BenchmarkDatabase/Postgres/Update/pgx-4                	   20106	    116142 ns/op	     305 B/op	       7 allocs/op
+BenchmarkDatabase/Postgres/Update/database-sql-4       	   20958	    115492 ns/op	     448 B/op	       9 allocs/op
+BenchmarkDatabase/Postgres/Update/goichi-orm-4         	   19124	    122444 ns/op	     712 B/op	      17 allocs/op
+BenchmarkDatabase/Postgres/Update/sqlx-4               	   19608	    121768 ns/op	     832 B/op	      19 allocs/op
+BenchmarkDatabase/Postgres/Update/gorm-4               	   17785	    134731 ns/op	    5488 B/op	      56 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/goichi-dev/goichi-bench/orm
+cpu: Intel(R) Xeon(R) Gold 6138 CPU @ 2.00GHz
+BenchmarkDatabase/MySQL/ByID/ent-4         	   14463	    169470 ns/op	    4528 B/op	     106 allocs/op
+BenchmarkDatabase/MySQL/ByID/database-sql-4         	   17284	    137747 ns/op	    1232 B/op	      28 allocs/op
+BenchmarkDatabase/MySQL/ByID/goichi-orm-4           	   16693	    144849 ns/op	    1640 B/op	      36 allocs/op
+BenchmarkDatabase/MySQL/ByID/sqlx-4                 	   16634	    142468 ns/op	    1520 B/op	      33 allocs/op
+BenchmarkDatabase/MySQL/ByID/gorm-4                 	   14605	    163572 ns/op	    5337 B/op	      79 allocs/op
+BenchmarkDatabase/MySQL/ByID/bun-4                  	   24554	     97582 ns/op	    6080 B/op	      34 allocs/op
+BenchmarkDatabase/MySQL/Page100/ent-4               	    3081	    772049 ns/op	   62000 B/op	    1450 allocs/op
+BenchmarkDatabase/MySQL/Page100/database-sql-4      	    3685	    654215 ns/op	   39472 B/op	     466 allocs/op
+BenchmarkDatabase/MySQL/Page100/goichi-orm-4        	    3456	    680301 ns/op	   30312 B/op	     373 allocs/op
+BenchmarkDatabase/MySQL/Page100/sqlx-4              	    3214	    714116 ns/op	   42216 B/op	     571 allocs/op
+BenchmarkDatabase/MySQL/Page100/gorm-4              	    2314	    974911 ns/op	   69670 B/op	    1442 allocs/op
+BenchmarkDatabase/MySQL/Page100/bun-4               	    3199	    754233 ns/op	   44368 B/op	     772 allocs/op
+BenchmarkDatabase/MySQL/In10/ent-4                  	    8931	    268360 ns/op	   12824 B/op	     258 allocs/op
+BenchmarkDatabase/MySQL/In10/database-sql-4         	   10000	    235596 ns/op	    6864 B/op	      77 allocs/op
+BenchmarkDatabase/MySQL/In10/goichi-orm-4           	   10000	    240554 ns/op	    6848 B/op	      88 allocs/op
+BenchmarkDatabase/MySQL/In10/sqlx-4                 	    9523	    247338 ns/op	    7408 B/op	     102 allocs/op
+BenchmarkDatabase/MySQL/In10/gorm-4                 	    8468	    286477 ns/op	   11999 B/op	     229 allocs/op
+BenchmarkDatabase/MySQL/In10/bun-4                  	   12638	    190296 ns/op	   10440 B/op	     111 allocs/op
+BenchmarkDatabase/MySQL/Insert/ent-4                	   10000	    212220 ns/op	    2640 B/op	      66 allocs/op
+BenchmarkDatabase/MySQL/Insert/database-sql-4       	   12106	    198059 ns/op	     840 B/op	      19 allocs/op
+BenchmarkDatabase/MySQL/Insert/goichi-orm-4         	   10000	    206707 ns/op	    1056 B/op	      22 allocs/op
+BenchmarkDatabase/MySQL/Insert/sqlx-4               	   10000	    204557 ns/op	    1320 B/op	      31 allocs/op
+BenchmarkDatabase/MySQL/Insert/gorm-4               	   10000	    217735 ns/op	    5040 B/op	      56 allocs/op
+BenchmarkDatabase/MySQL/Insert/bun-4                	   15900	    151003 ns/op	    5168 B/op	      20 allocs/op
+BenchmarkDatabase/MySQL/Insert100/ent-4             	     826	   2861533 ns/op	  241953 B/op	    2960 allocs/op
+BenchmarkDatabase/MySQL/Insert100/database-sql-4    	     980	   2488095 ns/op	   67000 B/op	     619 allocs/op
+BenchmarkDatabase/MySQL/Insert100/goichi-orm-4      	     942	   2602957 ns/op	   70528 B/op	     616 allocs/op
+BenchmarkDatabase/MySQL/Insert100/sqlx-4            	     932	   2623831 ns/op	   80059 B/op	     433 allocs/op
+BenchmarkDatabase/MySQL/Insert100/gorm-4            	     908	   2647405 ns/op	   81528 B/op	    1045 allocs/op
+BenchmarkDatabase/MySQL/Insert100/bun-4             	    1134	   2145680 ns/op	   40432 B/op	     717 allocs/op
+BenchmarkDatabase/MySQL/Update/ent-4                	   16027	    150726 ns/op	    3368 B/op	      69 allocs/op
+BenchmarkDatabase/MySQL/Update/database-sql-4       	   18187	    135288 ns/op	     704 B/op	      17 allocs/op
+BenchmarkDatabase/MySQL/Update/goichi-orm-4         	   17019	    140512 ns/op	     968 B/op	      25 allocs/op
+BenchmarkDatabase/MySQL/Update/sqlx-4               	   17244	    139894 ns/op	    1088 B/op	      27 allocs/op
+BenchmarkDatabase/MySQL/Update/gorm-4               	   15152	    157059 ns/op	    5744 B/op	      64 allocs/op
+BenchmarkDatabase/MySQL/Update/bun-4                	   27284	     87565 ns/op	    5208 B/op	      17 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/goichi-dev/goichi-bench/orm
+cpu: Intel(R) Xeon(R) Gold 6138 CPU @ 2.00GHz
+BenchmarkDatabase/MariaDB/ByID/ent-4         	   13178	    181436 ns/op	    4528 B/op	     106 allocs/op
+BenchmarkDatabase/MariaDB/ByID/database-sql-4         	   16051	    151056 ns/op	    1232 B/op	      28 allocs/op
+BenchmarkDatabase/MariaDB/ByID/goichi-orm-4           	   14752	    162489 ns/op	    1640 B/op	      36 allocs/op
+BenchmarkDatabase/MariaDB/ByID/sqlx-4                 	   15204	    156099 ns/op	    1520 B/op	      33 allocs/op
+BenchmarkDatabase/MariaDB/ByID/gorm-4                 	   13786	    174212 ns/op	    5337 B/op	      79 allocs/op
+BenchmarkDatabase/MariaDB/ByID/bun-4                  	   22632	    105834 ns/op	    6080 B/op	      34 allocs/op
+BenchmarkDatabase/MariaDB/Page100/ent-4               	    3116	    761388 ns/op	   62000 B/op	    1450 allocs/op
+BenchmarkDatabase/MariaDB/Page100/database-sql-4      	    3752	    632983 ns/op	   39472 B/op	     466 allocs/op
+BenchmarkDatabase/MariaDB/Page100/goichi-orm-4        	    3537	    678350 ns/op	   30312 B/op	     373 allocs/op
+BenchmarkDatabase/MariaDB/Page100/sqlx-4              	    3292	    711633 ns/op	   42216 B/op	     571 allocs/op
+BenchmarkDatabase/MariaDB/Page100/gorm-4              	    2498	    965426 ns/op	   69669 B/op	    1442 allocs/op
+BenchmarkDatabase/MariaDB/Page100/bun-4               	    3151	    737662 ns/op	   44368 B/op	     772 allocs/op
+BenchmarkDatabase/MariaDB/In10/ent-4                  	    8478	    285702 ns/op	   12824 B/op	     258 allocs/op
+BenchmarkDatabase/MariaDB/In10/database-sql-4         	    9660	    252089 ns/op	    6864 B/op	      77 allocs/op
+BenchmarkDatabase/MariaDB/In10/goichi-orm-4           	    9325	    260118 ns/op	    6848 B/op	      88 allocs/op
+BenchmarkDatabase/MariaDB/In10/sqlx-4                 	    9193	    264942 ns/op	    7408 B/op	     102 allocs/op
+BenchmarkDatabase/MariaDB/In10/gorm-4                 	    7915	    295291 ns/op	   11999 B/op	     229 allocs/op
+BenchmarkDatabase/MariaDB/In10/bun-4                  	   10000	    207801 ns/op	   10440 B/op	     111 allocs/op
+BenchmarkDatabase/MariaDB/Insert/ent-4                	   15310	    154352 ns/op	    2640 B/op	      66 allocs/op
+BenchmarkDatabase/MariaDB/Insert/database-sql-4       	   17310	    138673 ns/op	     840 B/op	      19 allocs/op
+BenchmarkDatabase/MariaDB/Insert/goichi-orm-4         	   16160	    147830 ns/op	    1056 B/op	      22 allocs/op
+BenchmarkDatabase/MariaDB/Insert/sqlx-4               	   16060	    149750 ns/op	    1320 B/op	      31 allocs/op
+BenchmarkDatabase/MariaDB/Insert/gorm-4               	   14018	    171576 ns/op	    5825 B/op	      71 allocs/op
+BenchmarkDatabase/MariaDB/Insert/bun-4                	   22717	    105888 ns/op	    5520 B/op	      28 allocs/op
+BenchmarkDatabase/MariaDB/Insert100/ent-4             	    1173	   2109121 ns/op	  241953 B/op	    2960 allocs/op
+BenchmarkDatabase/MariaDB/Insert100/database-sql-4    	    1286	   1858894 ns/op	   67000 B/op	     619 allocs/op
+BenchmarkDatabase/MariaDB/Insert100/goichi-orm-4      	    1274	   1986048 ns/op	   70528 B/op	     616 allocs/op
+BenchmarkDatabase/MariaDB/Insert100/sqlx-4            	    1292	   1891829 ns/op	   79877 B/op	     433 allocs/op
+BenchmarkDatabase/MariaDB/Insert100/gorm-4            	    1184	   2116856 ns/op	   82346 B/op	    1061 allocs/op
+BenchmarkDatabase/MariaDB/Insert100/bun-4             	    1225	   1976065 ns/op	   43208 B/op	     826 allocs/op
+BenchmarkDatabase/MariaDB/Update/ent-4                	   14708	    160652 ns/op	    3368 B/op	      69 allocs/op
+BenchmarkDatabase/MariaDB/Update/database-sql-4       	   17091	    140264 ns/op	     704 B/op	      17 allocs/op
+BenchmarkDatabase/MariaDB/Update/goichi-orm-4         	   16179	    149021 ns/op	     968 B/op	      25 allocs/op
+BenchmarkDatabase/MariaDB/Update/sqlx-4               	   15458	    155312 ns/op	    1088 B/op	      27 allocs/op
+BenchmarkDatabase/MariaDB/Update/gorm-4               	   14926	    161210 ns/op	    5744 B/op	      64 allocs/op
+BenchmarkDatabase/MariaDB/Update/bun-4                	   26030	     93279 ns/op	    5208 B/op	      17 allocs/op
+PASS

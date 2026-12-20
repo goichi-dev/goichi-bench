@@ -1,0 +1,467 @@
+goos: linux
+goarch: amd64
+pkg: github.com/goichi-dev/goichi-bench/orm
+cpu: Intel(R) Xeon(R) Gold 6138 CPU @ 2.00GHz
+                                           │   n17.txt   │              n18.txt               │
+                                           │   sec/op    │   sec/op     vs base               │
+Overhead/ByID/database-sql-4                 1.955µ ± 1%   1.956µ ± 0%       ~ (p=0.522 n=12)
+Overhead/ByID/goichi-orm-4                   4.373µ ± 1%   4.379µ ± 1%       ~ (p=0.561 n=12)
+Overhead/ByID/sqlx-4                         3.807µ ± 0%   3.816µ ± 0%       ~ (p=0.385 n=12)
+Overhead/ByID/gorm-4                         14.63µ ± 0%   14.61µ ± 0%       ~ (p=0.378 n=12)
+Overhead/ByID/bun-4                          6.758µ ± 3%   6.776µ ± 1%       ~ (p=0.874 n=12)
+Overhead/ByID/ent-4                          13.07µ ± 0%   13.07µ ± 0%       ~ (p=0.630 n=12)
+Overhead/Page100/database-sql-4              71.22µ ± 0%   71.64µ ± 1%  +0.59% (p=0.024 n=12)
+Overhead/Page100/goichi-orm-4                97.06µ ± 0%   97.38µ ± 1%       ~ (p=0.089 n=12)
+Overhead/Page100/sqlx-4                      129.7µ ± 1%   130.7µ ± 2%       ~ (p=0.291 n=12)
+Overhead/Page100/gorm-4                      317.8µ ± 1%   317.9µ ± 1%       ~ (p=0.843 n=12)
+Overhead/Page100/bun-4                       152.9µ ± 1%   152.7µ ± 1%       ~ (p=0.755 n=12)
+Overhead/Page100/ent-4                       141.1µ ± 0%   141.1µ ± 1%       ~ (p=0.630 n=12)
+Overhead/In10/database-sql-4                 10.73µ ± 1%   10.71µ ± 1%       ~ (p=0.809 n=12)
+Overhead/In10/goichi-orm-4                   16.60µ ± 0%   16.58µ ± 1%       ~ (p=0.887 n=12)
+Overhead/In10/sqlx-4                         19.59µ ± 0%   19.65µ ± 1%       ~ (p=0.370 n=12)
+Overhead/In10/gorm-4                         44.82µ ± 1%   44.82µ ± 0%       ~ (p=0.977 n=12)
+Overhead/In10/bun-4                          23.82µ ± 1%   23.72µ ± 0%       ~ (p=0.551 n=12)
+Overhead/In10/ent-4                          30.40µ ± 1%   30.27µ ± 0%       ~ (p=0.311 n=12)
+Overhead/Insert/database-sql-4               2.377µ ± 1%   2.381µ ± 1%       ~ (p=0.920 n=12)
+Overhead/Insert/goichi-orm-4                 3.789µ ± 1%   3.793µ ± 0%       ~ (p=0.854 n=12)
+Overhead/Insert/sqlx-4                       5.673µ ± 1%   5.667µ ± 1%       ~ (p=0.660 n=12)
+Overhead/Insert/gorm-4                       14.47µ ± 1%   14.41µ ± 1%       ~ (p=0.478 n=12)
+Overhead/Insert/bun-4                        7.091µ ± 1%   7.096µ ± 1%       ~ (p=0.561 n=12)
+Overhead/Insert/ent-4                        8.753µ ± 1%   8.754µ ± 0%       ~ (p=0.744 n=12)
+Overhead/Insert100/database-sql-4            94.47µ ± 1%   94.56µ ± 1%       ~ (p=0.843 n=12)
+Overhead/Insert100/goichi-orm-4              122.3µ ± 2%   122.2µ ± 0%       ~ (p=0.755 n=12)
+Overhead/Insert100/sqlx-4                    155.7µ ± 1%   155.8µ ± 0%       ~ (p=0.799 n=12)
+Overhead/Insert100/gorm-4                    285.8µ ± 0%   285.2µ ± 1%       ~ (p=0.551 n=12)
+Overhead/Insert100/bun-4                     237.4µ ± 1%   237.2µ ± 0%       ~ (p=0.671 n=12)
+Overhead/Insert100/ent-4                     458.3µ ± 1%   458.0µ ± 0%       ~ (p=0.887 n=12)
+Overhead/Update/database-sql-4               1.171µ ± 1%   1.175µ ± 1%       ~ (p=0.702 n=12)
+Overhead/Update/goichi-orm-4                 2.666µ ± 1%   2.663µ ± 0%       ~ (p=0.224 n=12)
+Overhead/Update/sqlx-4                       3.460µ ± 0%   3.465µ ± 0%       ~ (p=0.660 n=12)
+Overhead/Update/gorm-4                       12.47µ ± 1%   12.46µ ± 1%       ~ (p=0.755 n=12)
+Overhead/Update/bun-4                        4.678µ ± 1%   4.689µ ± 1%       ~ (p=0.977 n=12)
+Overhead/Update/ent-4                        7.965µ ± 1%   7.974µ ± 1%       ~ (p=0.977 n=12)
+Database/Postgres/ByID/database-sql-4        90.23µ ± 2%   90.40µ ± 0%       ~ (p=0.977 n=12)
+Database/Postgres/ByID/goichi-orm-4          95.55µ ± 2%   94.56µ ± 1%       ~ (p=0.078 n=12)
+Database/Postgres/ByID/sqlx-4                94.32µ ± 2%   93.46µ ± 1%       ~ (p=0.478 n=12)
+Database/Postgres/ByID/gorm-4                111.5µ ± 1%   111.2µ ± 0%       ~ (p=0.713 n=12)
+Database/Postgres/ByID/bun-4                 157.4µ ± 1%   157.6µ ± 2%       ~ (p=1.000 n=12)
+Database/Postgres/ByID/ent-4                 108.1µ ± 1%   108.8µ ± 1%       ~ (p=0.266 n=12)
+Database/Postgres/ByID/pgx-4                 90.41µ ± 1%   90.70µ ± 2%       ~ (p=0.347 n=12)
+Database/Postgres/Page100/database-sql-4     540.3µ ± 1%   541.3µ ± 1%       ~ (p=0.410 n=12)
+Database/Postgres/Page100/goichi-orm-4       570.3µ ± 0%   567.7µ ± 2%       ~ (p=0.291 n=12)
+Database/Postgres/Page100/sqlx-4             605.9µ ± 1%   604.7µ ± 0%       ~ (p=0.514 n=12)
+Database/Postgres/Page100/gorm-4             822.2µ ± 1%   821.1µ ± 1%       ~ (p=0.799 n=12)
+Database/Postgres/Page100/bun-4              713.3µ ± 1%   711.7µ ± 1%       ~ (p=0.219 n=12)
+Database/Postgres/Page100/ent-4              569.5µ ± 1%   570.5µ ± 1%       ~ (p=0.551 n=12)
+Database/Postgres/Page100/pgx-4              513.5µ ± 0%   515.9µ ± 2%       ~ (p=0.291 n=12)
+Database/Postgres/In10/database-sql-4        134.9µ ± 1%   134.5µ ± 1%       ~ (p=0.630 n=12)
+Database/Postgres/In10/goichi-orm-4          141.4µ ± 1%   142.2µ ± 0%       ~ (p=0.443 n=12)
+Database/Postgres/In10/sqlx-4                146.3µ ± 2%   145.9µ ± 1%       ~ (p=0.443 n=12)
+Database/Postgres/In10/gorm-4                176.9µ ± 1%   176.3µ ± 1%       ~ (p=0.319 n=12)
+Database/Postgres/In10/bun-4                 276.4µ ± 1%   272.8µ ± 1%       ~ (p=0.068 n=12)
+Database/Postgres/In10/ent-4                 160.7µ ± 1%   160.6µ ± 1%       ~ (p=0.671 n=12)
+Database/Postgres/In10/pgx-4                 130.1µ ± 1%   130.0µ ± 1%       ~ (p=0.932 n=12)
+Database/Postgres/Insert/database-sql-4      91.91µ ± 1%   91.66µ ± 3%       ~ (p=0.755 n=12)
+Database/Postgres/Insert/goichi-orm-4        94.48µ ± 1%   94.30µ ± 1%       ~ (p=0.843 n=12)
+Database/Postgres/Insert/sqlx-4              96.78µ ± 2%   96.41µ ± 1%       ~ (p=0.219 n=12)
+Database/Postgres/Insert/gorm-4              110.2µ ± 2%   109.6µ ± 1%       ~ (p=0.551 n=12)
+Database/Postgres/Insert/bun-4               167.0µ ± 3%   165.3µ ± 1%       ~ (p=0.089 n=12)
+Database/Postgres/Insert/ent-4               101.2µ ± 1%   101.7µ ± 1%       ~ (p=0.671 n=12)
+Database/Postgres/Insert/pgx-4               89.35µ ± 1%   89.63µ ± 2%       ~ (p=0.266 n=12)
+Database/Postgres/Insert100/database-sql-4   1.429m ± 2%   1.429m ± 2%       ~ (p=0.799 n=12)
+Database/Postgres/Insert100/goichi-orm-4     1.505m ± 2%   1.497m ± 2%       ~ (p=0.590 n=12)
+Database/Postgres/Insert100/sqlx-4           1.514m ± 1%   1.503m ± 0%       ~ (p=0.443 n=12)
+Database/Postgres/Insert100/gorm-4           1.774m ± 1%   1.763m ± 1%       ~ (p=0.551 n=12)
+Database/Postgres/Insert100/bun-4            4.525m ± 1%   4.556m ± 2%       ~ (p=0.478 n=12)
+Database/Postgres/Insert100/ent-4            1.933m ± 1%   1.932m ± 0%       ~ (p=0.551 n=12)
+Database/Postgres/Insert100/pgx-4            1.415m ± 2%   1.412m ± 1%       ~ (p=0.590 n=12)
+Database/Postgres/Update/database-sql-4      115.0µ ± 1%   114.4µ ± 1%       ~ (p=0.590 n=12)
+Database/Postgres/Update/goichi-orm-4        117.7µ ± 2%   117.9µ ± 1%       ~ (p=0.843 n=12)
+Database/Postgres/Update/sqlx-4              119.2µ ± 2%   119.5µ ± 2%       ~ (p=0.887 n=12)
+Database/Postgres/Update/gorm-4              131.2µ ± 3%   131.7µ ± 1%       ~ (p=0.799 n=12)
+Database/Postgres/Update/bun-4               167.6µ ± 2%   168.9µ ± 2%       ~ (p=0.843 n=12)
+Database/Postgres/Update/ent-4               125.3µ ± 1%   125.9µ ± 1%       ~ (p=0.434 n=12)
+Database/Postgres/Update/pgx-4               114.0µ ± 2%   115.7µ ± 2%       ~ (p=0.266 n=12)
+Database/MySQL/ByID/database-sql-4           141.1µ ± 3%   139.2µ ± 3%       ~ (p=0.630 n=12)
+Database/MySQL/ByID/goichi-orm-4             144.5µ ± 1%   143.0µ ± 1%       ~ (p=0.242 n=12)
+Database/MySQL/ByID/sqlx-4                   142.2µ ± 2%   141.7µ ± 1%       ~ (p=0.755 n=12)
+Database/MySQL/ByID/gorm-4                   164.2µ ± 1%   163.1µ ± 2%       ~ (p=0.319 n=12)
+Database/MySQL/ByID/bun-4                    99.01µ ± 2%   98.97µ ± 2%       ~ (p=0.921 n=12)
+Database/MySQL/ByID/ent-4                    166.7µ ± 1%   166.0µ ± 1%       ~ (p=0.514 n=12)
+Database/MySQL/Page100/database-sql-4        650.2µ ± 1%   651.8µ ± 1%       ~ (p=0.410 n=12)
+Database/MySQL/Page100/goichi-orm-4          680.0µ ± 2%   679.5µ ± 1%       ~ (p=0.551 n=12)
+Database/MySQL/Page100/sqlx-4                715.7µ ± 2%   718.4µ ± 1%       ~ (p=0.410 n=12)
+Database/MySQL/Page100/gorm-4                974.8µ ± 2%   974.6µ ± 1%       ~ (p=0.514 n=12)
+Database/MySQL/Page100/bun-4                 752.6µ ± 1%   743.4µ ± 1%  -1.23% (p=0.005 n=12)
+Database/MySQL/Page100/ent-4                 773.8µ ± 1%   776.7µ ± 0%       ~ (p=0.671 n=12)
+Database/MySQL/In10/database-sql-4           233.0µ ± 1%   232.6µ ± 2%       ~ (p=0.932 n=12)
+Database/MySQL/In10/goichi-orm-4             245.8µ ± 2%   243.2µ ± 1%       ~ (p=0.198 n=12)
+Database/MySQL/In10/sqlx-4                   246.8µ ± 1%   245.0µ ± 1%       ~ (p=0.219 n=12)
+Database/MySQL/In10/gorm-4                   276.9µ ± 3%   278.1µ ± 1%       ~ (p=1.000 n=12)
+Database/MySQL/In10/bun-4                    189.8µ ± 1%   190.3µ ± 1%       ~ (p=0.799 n=12)
+Database/MySQL/In10/ent-4                    267.4µ ± 1%   269.3µ ± 1%       ~ (p=0.478 n=12)
+Database/MySQL/Insert/database-sql-4         198.6µ ± 2%   198.4µ ± 1%       ~ (p=0.932 n=12)
+Database/MySQL/Insert/goichi-orm-4           207.8µ ± 1%   208.3µ ± 1%       ~ (p=0.755 n=12)
+Database/MySQL/Insert/sqlx-4                 207.8µ ± 0%   210.2µ ± 1%       ~ (p=0.052 n=12)
+Database/MySQL/Insert/gorm-4                 219.4µ ± 1%   221.1µ ± 2%       ~ (p=0.198 n=12)
+Database/MySQL/Insert/bun-4                  151.9µ ± 2%   151.0µ ± 1%       ~ (p=0.487 n=12)
+Database/MySQL/Insert/ent-4                  212.2µ ± 2%   212.8µ ± 1%       ~ (p=0.755 n=12)
+Database/MySQL/Insert100/database-sql-4      2.529m ± 1%   2.518m ± 1%       ~ (p=0.977 n=12)
+Database/MySQL/Insert100/goichi-orm-4        2.632m ± 3%   2.617m ± 1%       ~ (p=0.410 n=12)
+Database/MySQL/Insert100/sqlx-4              2.577m ± 1%   2.586m ± 2%       ~ (p=0.410 n=12)
+Database/MySQL/Insert100/gorm-4              2.666m ± 2%   2.666m ± 1%       ~ (p=0.713 n=12)
+Database/MySQL/Insert100/bun-4               2.124m ± 1%   2.123m ± 2%       ~ (p=0.590 n=12)
+Database/MySQL/Insert100/ent-4               2.843m ± 1%   2.832m ± 1%       ~ (p=0.443 n=12)
+Database/MySQL/Update/database-sql-4         133.8µ ± 1%   134.4µ ± 2%       ~ (p=0.514 n=12)
+Database/MySQL/Update/goichi-orm-4           141.6µ ± 1%   141.6µ ± 1%       ~ (p=0.932 n=12)
+Database/MySQL/Update/sqlx-4                 140.8µ ± 2%   141.5µ ± 3%       ~ (p=0.755 n=12)
+Database/MySQL/Update/gorm-4                 153.0µ ± 2%   153.3µ ± 3%       ~ (p=0.799 n=12)
+Database/MySQL/Update/bun-4                  88.30µ ± 2%   88.53µ ± 1%       ~ (p=0.713 n=12)
+Database/MySQL/Update/ent-4                  150.2µ ± 2%   149.0µ ± 2%       ~ (p=0.319 n=12)
+Database/MariaDB/ByID/database-sql-4         152.4µ ± 1%   152.4µ ± 4%       ~ (p=0.887 n=12)
+Database/MariaDB/ByID/goichi-orm-4           162.8µ ± 1%   161.3µ ± 1%       ~ (p=0.110 n=12)
+Database/MariaDB/ByID/sqlx-4                 156.9µ ± 1%   156.8µ ± 2%       ~ (p=0.671 n=12)
+Database/MariaDB/ByID/gorm-4                 176.6µ ± 2%   178.8µ ± 1%       ~ (p=0.143 n=12)
+Database/MariaDB/ByID/bun-4                  107.6µ ± 2%   108.0µ ± 1%       ~ (p=0.977 n=12)
+Database/MariaDB/ByID/ent-4                  180.6µ ± 2%   180.3µ ± 2%       ~ (p=0.799 n=12)
+Database/MariaDB/Page100/database-sql-4      642.5µ ± 2%   641.1µ ± 1%       ~ (p=0.977 n=12)
+Database/MariaDB/Page100/goichi-orm-4        674.1µ ± 2%   675.4µ ± 2%       ~ (p=0.590 n=12)
+Database/MariaDB/Page100/sqlx-4              713.4µ ± 2%   706.7µ ± 1%       ~ (p=0.160 n=12)
+Database/MariaDB/Page100/gorm-4              962.6µ ± 0%   959.7µ ± 0%       ~ (p=0.410 n=12)
+Database/MariaDB/Page100/bun-4               739.7µ ± 1%   742.5µ ± 1%       ~ (p=0.219 n=12)
+Database/MariaDB/Page100/ent-4               763.5µ ± 1%   768.4µ ± 1%       ~ (p=0.198 n=12)
+Database/MariaDB/In10/database-sql-4         251.6µ ± 1%   253.0µ ± 1%       ~ (p=0.114 n=12)
+Database/MariaDB/In10/goichi-orm-4           263.6µ ± 2%   263.7µ ± 1%       ~ (p=0.600 n=12)
+Database/MariaDB/In10/sqlx-4                 267.2µ ± 1%   267.8µ ± 3%       ~ (p=0.590 n=12)
+Database/MariaDB/In10/gorm-4                 294.3µ ± 1%   299.9µ ± 2%  +1.91% (p=0.006 n=12)
+Database/MariaDB/In10/bun-4                  204.8µ ± 1%   204.8µ ± 1%       ~ (p=0.843 n=12)
+Database/MariaDB/In10/ent-4                  286.0µ ± 1%   289.2µ ± 1%  +1.12% (p=0.039 n=12)
+Database/MariaDB/Insert/database-sql-4       143.3µ ± 2%   143.1µ ± 1%       ~ (p=0.843 n=12)
+Database/MariaDB/Insert/goichi-orm-4         150.6µ ± 2%   151.1µ ± 2%       ~ (p=0.755 n=12)
+Database/MariaDB/Insert/sqlx-4               148.1µ ± 4%   151.2µ ± 3%       ~ (p=0.101 n=12)
+Database/MariaDB/Insert/gorm-4               173.1µ ± 2%   173.1µ ± 2%       ~ (p=0.630 n=12)
+Database/MariaDB/Insert/bun-4                105.9µ ± 4%   107.0µ ± 2%       ~ (p=0.671 n=12)
+Database/MariaDB/Insert/ent-4                152.1µ ± 2%   152.6µ ± 2%       ~ (p=0.630 n=12)
+Database/MariaDB/Insert100/database-sql-4    1.854m ± 1%   1.846m ± 2%       ~ (p=0.887 n=12)
+Database/MariaDB/Insert100/goichi-orm-4      1.972m ± 1%   1.966m ± 1%       ~ (p=0.887 n=12)
+Database/MariaDB/Insert100/sqlx-4            1.908m ± 1%   1.917m ± 2%       ~ (p=0.319 n=12)
+Database/MariaDB/Insert100/gorm-4            2.096m ± 1%   2.094m ± 1%       ~ (p=0.514 n=12)
+Database/MariaDB/Insert100/bun-4             1.956m ± 1%   1.963m ± 2%       ~ (p=0.590 n=12)
+Database/MariaDB/Insert100/ent-4             2.132m ± 2%   2.146m ± 1%       ~ (p=0.590 n=12)
+Database/MariaDB/Update/database-sql-4       142.7µ ± 3%   143.9µ ± 2%       ~ (p=0.378 n=12)
+Database/MariaDB/Update/goichi-orm-4         148.6µ ± 4%   150.8µ ± 2%       ~ (p=0.755 n=12)
+Database/MariaDB/Update/sqlx-4               149.3µ ± 4%   151.6µ ± 2%       ~ (p=0.671 n=12)
+Database/MariaDB/Update/gorm-4               164.5µ ± 3%   167.5µ ± 1%       ~ (p=0.219 n=12)
+Database/MariaDB/Update/bun-4                94.87µ ± 2%   94.99µ ± 2%       ~ (p=0.630 n=12)
+Database/MariaDB/Update/ent-4                158.3µ ± 1%   158.8µ ± 2%       ~ (p=0.551 n=12)
+geomean                                      159.1µ        159.2µ       +0.06%
+
+                                           │   n17.txt    │                n18.txt                │
+                                           │     B/op     │     B/op      vs base                 │
+Overhead/ByID/database-sql-4                   520.0 ± 0%     520.0 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/ByID/goichi-orm-4                     928.0 ± 0%     928.0 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/ByID/sqlx-4                           808.0 ± 0%     808.0 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/ByID/gorm-4                         4.405Ki ± 0%   4.405Ki ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/ByID/bun-4                          5.328Ki ± 0%   5.328Ki ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/ByID/ent-4                          3.656Ki ± 0%   3.656Ki ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Page100/database-sql-4              36.02Ki ± 0%   36.02Ki ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Page100/goichi-orm-4                27.07Ki ± 0%   27.07Ki ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Page100/sqlx-4                      38.70Ki ± 0%   38.70Ki ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Page100/gorm-4                      56.89Ki ± 0%   56.89Ki ± 0%       ~ (p=0.464 n=12)
+Overhead/Page100/bun-4                       33.95Ki ± 0%   33.95Ki ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Page100/ent-4                       51.02Ki ± 0%   51.02Ki ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/In10/database-sql-4                 5.172Ki ± 0%   5.172Ki ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/In10/goichi-orm-4                   5.156Ki ± 0%   5.156Ki ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/In10/sqlx-4                         6.188Ki ± 0%   6.188Ki ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/In10/gorm-4                         9.302Ki ± 0%   9.301Ki ± 0%       ~ (p=0.414 n=12)
+Overhead/In10/bun-4                          8.789Ki ± 0%   8.789Ki ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/In10/ent-4                          10.37Ki ± 0%   10.37Ki ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Insert/database-sql-4                 640.0 ± 0%     640.0 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Insert/goichi-orm-4                   872.0 ± 0%     872.0 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Insert/sqlx-4                       1.188Ki ± 0%   1.188Ki ± 0%       ~ (p=1.000 n=12)
+Overhead/Insert/gorm-4                       5.079Ki ± 0%   5.079Ki ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Insert/bun-4                        5.188Ki ± 0%   5.188Ki ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Insert/ent-4                        2.398Ki ± 0%   2.398Ki ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Insert100/database-sql-4            40.91Ki ± 0%   40.91Ki ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Insert100/goichi-orm-4              41.54Ki ± 0%   41.54Ki ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Insert100/sqlx-4                    57.07Ki ± 0%   57.03Ki ± 0%       ~ (p=0.124 n=12)
+Overhead/Insert100/gorm-4                    49.96Ki ± 0%   49.96Ki ± 0%       ~ (p=1.000 n=12)
+Overhead/Insert100/bun-4                     41.22Ki ± 0%   41.22Ki ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Insert100/ent-4                     213.3Ki ± 0%   213.3Ki ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Update/database-sql-4                 312.0 ± 0%     312.0 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Update/goichi-orm-4                   576.0 ± 0%     576.0 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Update/sqlx-4                         696.0 ± 0%     696.0 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Update/gorm-4                       5.227Ki ± 0%   5.227Ki ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Update/bun-4                        4.984Ki ± 0%   4.984Ki ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Update/ent-4                        2.906Ki ± 0%   2.906Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/ByID/database-sql-4        1.234Ki ± 0%   1.234Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/ByID/goichi-orm-4          1.633Ki ± 0%   1.633Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/ByID/sqlx-4                1.516Ki ± 0%   1.516Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/ByID/gorm-4                5.158Ki ± 0%   5.158Ki ± 0%       ~ (p=1.000 n=12)
+Database/Postgres/ByID/bun-4                 6.248Ki ± 0%   6.248Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/ByID/ent-4                 4.383Ki ± 0%   4.383Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/ByID/pgx-4                   852.0 ± 0%     852.0 ± 0%       ~ (p=1.000 n=12)
+Database/Postgres/Page100/database-sql-4     43.48Ki ± 0%   43.48Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Page100/goichi-orm-4       34.53Ki ± 0%   34.53Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Page100/sqlx-4             46.16Ki ± 0%   46.16Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Page100/gorm-4             65.94Ki ± 0%   65.94Ki ± 0%       ~ (p=0.309 n=12)
+Database/Postgres/Page100/bun-4              41.65Ki ± 0%   41.65Ki ± 0%       ~ (p=0.604 n=12)
+Database/Postgres/Page100/ent-4              58.46Ki ± 0%   58.46Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Page100/pgx-4              48.44Ki ± 0%   48.44Ki ± 0%       ~ (p=0.298 n=12)
+Database/Postgres/In10/database-sql-4        6.664Ki ± 0%   6.664Ki ± 0%       ~ (p=0.478 n=12)
+Database/Postgres/In10/goichi-orm-4          6.648Ki ± 0%   6.648Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/In10/sqlx-4                7.680Ki ± 0%   7.680Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/In10/gorm-4                10.95Ki ± 0%   10.95Ki ± 0%       ~ (p=1.000 n=12)
+Database/Postgres/In10/bun-4                 10.37Ki ± 0%   10.37Ki ± 0%       ~ (p=1.000 n=12)
+Database/Postgres/In10/ent-4                 11.86Ki ± 0%   11.86Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/In10/pgx-4                 6.222Ki ± 0%   6.222Ki ± 0%       ~ (p=1.000 n=12)
+Database/Postgres/Insert/database-sql-4      1.109Ki ± 0%   1.109Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Insert/goichi-orm-4        1.336Ki ± 0%   1.336Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Insert/sqlx-4              1.672Ki ± 0%   1.672Ki ± 0%       ~ (p=1.000 n=12)
+Database/Postgres/Insert/gorm-4              5.563Ki ± 0%   5.563Ki ± 0%       ~ (p=0.640 n=12)
+Database/Postgres/Insert/bun-4               5.779Ki ± 0%   5.779Ki ± 0%       ~ (p=1.000 n=12)
+Database/Postgres/Insert/ent-4               2.898Ki ± 0%   2.898Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Insert/pgx-4                 692.0 ± 0%     691.5 ± 0%       ~ (p=0.680 n=12)
+Database/Postgres/Insert100/database-sql-4   111.8Ki ± 0%   111.8Ki ± 0%       ~ (p=1.000 n=12)
+Database/Postgres/Insert100/goichi-orm-4     112.5Ki ± 0%   112.5Ki ± 0%       ~ (p=1.000 n=12)
+Database/Postgres/Insert100/sqlx-4           128.9Ki ± 0%   128.8Ki ± 0%       ~ (p=0.378 n=12)
+Database/Postgres/Insert100/gorm-4           122.0Ki ± 0%   122.0Ki ± 0%       ~ (p=0.718 n=12)
+Database/Postgres/Insert100/bun-4            59.74Ki ± 0%   59.73Ki ± 0%       ~ (p=0.788 n=12)
+Database/Postgres/Insert100/ent-4            286.1Ki ± 0%   286.1Ki ± 0%       ~ (p=0.400 n=12)
+Database/Postgres/Insert100/pgx-4            89.45Ki ± 0%   89.45Ki ± 0%       ~ (p=1.000 n=12)
+Database/Postgres/Update/database-sql-4        448.0 ± 0%     448.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Update/goichi-orm-4          712.0 ± 0%     712.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Update/sqlx-4                832.0 ± 0%     832.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Update/gorm-4              5.359Ki ± 0%   5.359Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Update/bun-4               4.992Ki ± 0%   4.992Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Update/ent-4               3.047Ki ± 0%   3.047Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Update/pgx-4                 306.0 ± 0%     306.0 ± 0%       ~ (p=1.000 n=12)
+Database/MySQL/ByID/database-sql-4           1.203Ki ± 0%   1.203Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/ByID/goichi-orm-4             1.602Ki ± 0%   1.602Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/ByID/sqlx-4                   1.484Ki ± 0%   1.484Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/ByID/gorm-4                   5.212Ki ± 0%   5.212Ki ± 0%       ~ (p=0.590 n=12)
+Database/MySQL/ByID/bun-4                    5.938Ki ± 0%   5.938Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/ByID/ent-4                    4.422Ki ± 0%   4.422Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Page100/database-sql-4        38.55Ki ± 0%   38.55Ki ± 0%       ~ (p=1.000 n=12)
+Database/MySQL/Page100/goichi-orm-4          29.60Ki ± 0%   29.60Ki ± 0%       ~ (p=1.000 n=12)
+Database/MySQL/Page100/sqlx-4                41.23Ki ± 0%   41.23Ki ± 0%       ~ (p=1.000 n=12)
+Database/MySQL/Page100/gorm-4                68.04Ki ± 0%   68.04Ki ± 0%       ~ (p=0.989 n=12)
+Database/MySQL/Page100/bun-4                 43.33Ki ± 0%   43.33Ki ± 0%       ~ (p=1.000 n=12)
+Database/MySQL/Page100/ent-4                 60.55Ki ± 0%   60.55Ki ± 0%       ~ (p=1.000 n=12)
+Database/MySQL/In10/database-sql-4           6.703Ki ± 0%   6.703Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/In10/goichi-orm-4             6.688Ki ± 0%   6.688Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/In10/sqlx-4                   7.234Ki ± 0%   7.234Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/In10/gorm-4                   11.72Ki ± 0%   11.72Ki ± 0%       ~ (p=1.000 n=12)
+Database/MySQL/In10/bun-4                    10.20Ki ± 0%   10.20Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/In10/ent-4                    12.52Ki ± 0%   12.52Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Insert/database-sql-4           840.0 ± 0%     840.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Insert/goichi-orm-4           1.031Ki ± 0%   1.031Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Insert/sqlx-4                 1.289Ki ± 0%   1.289Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Insert/gorm-4                 4.922Ki ± 0%   4.922Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Insert/bun-4                  5.047Ki ± 0%   5.047Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Insert/ent-4                  2.578Ki ± 0%   2.578Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Insert100/database-sql-4      65.43Ki ± 0%   65.43Ki ± 0%       ~ (p=1.000 n=12)
+Database/MySQL/Insert100/goichi-orm-4        68.88Ki ± 0%   68.88Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Insert100/sqlx-4              78.13Ki ± 0%   78.14Ki ± 0%       ~ (p=0.630 n=12)
+Database/MySQL/Insert100/gorm-4              79.62Ki ± 0%   79.62Ki ± 0%       ~ (p=1.000 n=12)
+Database/MySQL/Insert100/bun-4               39.48Ki ± 0%   39.48Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Insert100/ent-4               236.3Ki ± 0%   236.3Ki ± 0%       ~ (p=1.000 n=12)
+Database/MySQL/Update/database-sql-4           704.0 ± 0%     704.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Update/goichi-orm-4             968.0 ± 0%     968.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Update/sqlx-4                 1.062Ki ± 0%   1.062Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Update/gorm-4                 5.609Ki ± 0%   5.609Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Update/bun-4                  5.086Ki ± 0%   5.086Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Update/ent-4                  3.289Ki ± 0%   3.289Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/ByID/database-sql-4         1.203Ki ± 0%   1.203Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/ByID/goichi-orm-4           1.602Ki ± 0%   1.602Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/ByID/sqlx-4                 1.484Ki ± 0%   1.484Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/ByID/gorm-4                 5.212Ki ± 0%   5.211Ki ± 0%       ~ (p=0.089 n=12)
+Database/MariaDB/ByID/bun-4                  5.938Ki ± 0%   5.938Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/ByID/ent-4                  4.422Ki ± 0%   4.422Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Page100/database-sql-4      38.55Ki ± 0%   38.55Ki ± 0%       ~ (p=1.000 n=12)
+Database/MariaDB/Page100/goichi-orm-4        29.60Ki ± 0%   29.60Ki ± 0%       ~ (p=1.000 n=12)
+Database/MariaDB/Page100/sqlx-4              41.23Ki ± 0%   41.23Ki ± 0%       ~ (p=1.000 n=12)
+Database/MariaDB/Page100/gorm-4              68.04Ki ± 0%   68.04Ki ± 0%       ~ (p=0.561 n=12)
+Database/MariaDB/Page100/bun-4               43.33Ki ± 0%   43.33Ki ± 0%       ~ (p=1.000 n=12)
+Database/MariaDB/Page100/ent-4               60.55Ki ± 0%   60.55Ki ± 0%       ~ (p=1.000 n=12)
+Database/MariaDB/In10/database-sql-4         6.703Ki ± 0%   6.703Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/In10/goichi-orm-4           6.688Ki ± 0%   6.688Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/In10/sqlx-4                 7.234Ki ± 0%   7.234Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/In10/gorm-4                 11.72Ki ± 0%   11.72Ki ± 0%       ~ (p=1.000 n=12)
+Database/MariaDB/In10/bun-4                  10.20Ki ± 0%   10.20Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/In10/ent-4                  12.52Ki ± 0%   12.52Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Insert/database-sql-4         840.0 ± 0%     840.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Insert/goichi-orm-4         1.031Ki ± 0%   1.031Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Insert/sqlx-4               1.289Ki ± 0%   1.289Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Insert/gorm-4               5.688Ki ± 0%   5.688Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Insert/bun-4                5.391Ki ± 0%   5.391Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Insert/ent-4                2.578Ki ± 0%   2.578Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Insert100/database-sql-4    65.43Ki ± 0%   65.43Ki ± 0%       ~ (p=1.000 n=12)
+Database/MariaDB/Insert100/goichi-orm-4      68.88Ki ± 0%   68.88Ki ± 0%       ~ (p=1.000 n=12)
+Database/MariaDB/Insert100/sqlx-4            78.16Ki ± 0%   78.08Ki ± 0%       ~ (p=0.671 n=12)
+Database/MariaDB/Insert100/gorm-4            80.42Ki ± 0%   80.42Ki ± 0%       ~ (p=1.000 n=12)
+Database/MariaDB/Insert100/bun-4             42.20Ki ± 0%   42.20Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Insert100/ent-4             236.3Ki ± 0%   236.3Ki ± 0%       ~ (p=1.000 n=12)
+Database/MariaDB/Update/database-sql-4         704.0 ± 0%     704.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Update/goichi-orm-4           968.0 ± 0%     968.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Update/sqlx-4               1.062Ki ± 0%   1.062Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Update/gorm-4               5.609Ki ± 0%   5.609Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Update/bun-4                5.086Ki ± 0%   5.086Ki ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Update/ent-4                3.289Ki ± 0%   3.289Ki ± 0%       ~ (p=1.000 n=12) ¹
+geomean                                      7.853Ki        7.853Ki       -0.00%
+¹ all samples are equal
+
+                                           │   n17.txt   │               n18.txt                │
+                                           │  allocs/op  │  allocs/op   vs base                 │
+Overhead/ByID/database-sql-4                  9.000 ± 0%    9.000 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/ByID/goichi-orm-4                    17.00 ± 0%    17.00 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/ByID/sqlx-4                          14.00 ± 0%    14.00 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/ByID/gorm-4                          57.00 ± 0%    57.00 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/ByID/bun-4                           15.00 ± 0%    15.00 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/ByID/ent-4                           85.00 ± 0%    85.00 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Page100/database-sql-4               216.0 ± 0%    216.0 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Page100/goichi-orm-4                 123.0 ± 0%    123.0 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Page100/sqlx-4                       321.0 ± 0%    321.0 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Page100/gorm-4                       858.0 ± 0%    858.0 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Page100/bun-4                        225.0 ± 0%    225.0 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Page100/ent-4                        901.0 ± 0%    901.0 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/In10/database-sql-4                  35.00 ± 0%    35.00 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/In10/goichi-orm-4                    46.00 ± 0%    46.00 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/In10/sqlx-4                          63.00 ± 0%    63.00 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/In10/gorm-4                          153.0 ± 0%    153.0 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/In10/bun-4                           44.00 ± 0%    44.00 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/In10/ent-4                           197.0 ± 0%    197.0 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Insert/database-sql-4                13.00 ± 0%    13.00 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Insert/goichi-orm-4                  16.00 ± 0%    16.00 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Insert/sqlx-4                        25.00 ± 0%    25.00 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Insert/gorm-4                        55.00 ± 0%    55.00 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Insert/bun-4                         18.00 ± 0%    18.00 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Insert/ent-4                         66.00 ± 0%    66.00 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Insert100/database-sql-4             812.0 ± 0%    812.0 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Insert100/goichi-orm-4               507.0 ± 0%    507.0 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Insert100/sqlx-4                     327.0 ± 0%    327.0 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Insert100/gorm-4                    1.148k ± 0%   1.148k ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Insert100/bun-4                      717.0 ± 0%    717.0 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Insert100/ent-4                     3.658k ± 0%   3.658k ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Update/database-sql-4                6.000 ± 0%    6.000 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Update/goichi-orm-4                  14.00 ± 0%    14.00 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Update/sqlx-4                        16.00 ± 0%    16.00 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Update/gorm-4                        53.00 ± 0%    53.00 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Update/bun-4                         11.00 ± 0%    11.00 ± 0%       ~ (p=1.000 n=12) ¹
+Overhead/Update/ent-4                         61.00 ± 0%    61.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/ByID/database-sql-4         30.00 ± 0%    30.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/ByID/goichi-orm-4           38.00 ± 0%    38.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/ByID/sqlx-4                 35.00 ± 0%    35.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/ByID/gorm-4                 78.00 ± 0%    78.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/ByID/bun-4                  43.00 ± 0%    43.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/ByID/ent-4                  106.0 ± 0%    106.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/ByID/pgx-4                  15.00 ± 0%    15.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Page100/database-sql-4      765.0 ± 0%    765.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Page100/goichi-orm-4        672.0 ± 0%    672.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Page100/sqlx-4              870.0 ± 0%    870.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Page100/gorm-4             1.441k ± 0%   1.441k ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Page100/bun-4               781.0 ± 0%    781.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Page100/ent-4              1.450k ± 0%   1.450k ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Page100/pgx-4               651.0 ± 0%    651.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/In10/database-sql-4         104.0 ± 0%    104.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/In10/goichi-orm-4           115.0 ± 0%    115.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/In10/sqlx-4                 132.0 ± 0%    132.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/In10/gorm-4                 226.0 ± 0%    226.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/In10/bun-4                  120.0 ± 0%    120.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/In10/ent-4                  266.0 ± 0%    266.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/In10/pgx-4                  79.00 ± 0%    79.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Insert/database-sql-4       21.00 ± 0%    21.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Insert/goichi-orm-4         24.00 ± 0%    24.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Insert/sqlx-4               33.00 ± 0%    33.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Insert/gorm-4               63.00 ± 0%    63.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Insert/bun-4                28.00 ± 0%    28.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Insert/ent-4                75.00 ± 0%    75.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Insert/pgx-4                13.00 ± 0%    13.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Insert100/database-sql-4    937.0 ± 0%    937.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Insert100/goichi-orm-4      632.0 ± 0%    632.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Insert100/sqlx-4            452.0 ± 0%    452.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Insert100/gorm-4           1.376k ± 0%   1.376k ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Insert100/bun-4             828.0 ± 0%    828.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Insert100/ent-4            3.986k ± 0%   3.986k ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Insert100/pgx-4             934.0 ± 0%    934.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Update/database-sql-4       9.000 ± 0%    9.000 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Update/goichi-orm-4         17.00 ± 0%    17.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Update/sqlx-4               19.00 ± 0%    19.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Update/gorm-4               56.00 ± 0%    56.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Update/bun-4                12.00 ± 0%    12.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Update/ent-4                64.00 ± 0%    64.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/Postgres/Update/pgx-4                7.000 ± 0%    7.000 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/ByID/database-sql-4            28.00 ± 0%    28.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/ByID/goichi-orm-4              36.00 ± 0%    36.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/ByID/sqlx-4                    33.00 ± 0%    33.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/ByID/gorm-4                    79.00 ± 0%    79.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/ByID/bun-4                     34.00 ± 0%    34.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/ByID/ent-4                     106.0 ± 0%    106.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Page100/database-sql-4         466.0 ± 0%    466.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Page100/goichi-orm-4           373.0 ± 0%    373.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Page100/sqlx-4                 571.0 ± 0%    571.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Page100/gorm-4                1.442k ± 0%   1.442k ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Page100/bun-4                  772.0 ± 0%    772.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Page100/ent-4                 1.450k ± 0%   1.450k ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/In10/database-sql-4            77.00 ± 0%    77.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/In10/goichi-orm-4              88.00 ± 0%    88.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/In10/sqlx-4                    102.0 ± 0%    102.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/In10/gorm-4                    229.0 ± 0%    229.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/In10/bun-4                     111.0 ± 0%    111.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/In10/ent-4                     258.0 ± 0%    258.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Insert/database-sql-4          19.00 ± 0%    19.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Insert/goichi-orm-4            22.00 ± 0%    22.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Insert/sqlx-4                  31.00 ± 0%    31.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Insert/gorm-4                  56.00 ± 0%    56.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Insert/bun-4                   20.00 ± 0%    20.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Insert/ent-4                   66.00 ± 0%    66.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Insert100/database-sql-4       619.0 ± 0%    619.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Insert100/goichi-orm-4         616.0 ± 0%    616.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Insert100/sqlx-4               433.0 ± 0%    433.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Insert100/gorm-4              1.045k ± 0%   1.045k ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Insert100/bun-4                717.0 ± 0%    717.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Insert100/ent-4               2.960k ± 0%   2.960k ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Update/database-sql-4          17.00 ± 0%    17.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Update/goichi-orm-4            25.00 ± 0%    25.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Update/sqlx-4                  27.00 ± 0%    27.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Update/gorm-4                  64.00 ± 0%    64.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Update/bun-4                   17.00 ± 0%    17.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MySQL/Update/ent-4                   69.00 ± 0%    69.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/ByID/database-sql-4          28.00 ± 0%    28.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/ByID/goichi-orm-4            36.00 ± 0%    36.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/ByID/sqlx-4                  33.00 ± 0%    33.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/ByID/gorm-4                  79.00 ± 0%    79.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/ByID/bun-4                   34.00 ± 0%    34.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/ByID/ent-4                   106.0 ± 0%    106.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Page100/database-sql-4       466.0 ± 0%    466.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Page100/goichi-orm-4         373.0 ± 0%    373.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Page100/sqlx-4               571.0 ± 0%    571.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Page100/gorm-4              1.442k ± 0%   1.442k ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Page100/bun-4                772.0 ± 0%    772.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Page100/ent-4               1.450k ± 0%   1.450k ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/In10/database-sql-4          77.00 ± 0%    77.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/In10/goichi-orm-4            88.00 ± 0%    88.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/In10/sqlx-4                  102.0 ± 0%    102.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/In10/gorm-4                  229.0 ± 0%    229.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/In10/bun-4                   111.0 ± 0%    111.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/In10/ent-4                   258.0 ± 0%    258.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Insert/database-sql-4        19.00 ± 0%    19.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Insert/goichi-orm-4          22.00 ± 0%    22.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Insert/sqlx-4                31.00 ± 0%    31.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Insert/gorm-4                71.00 ± 0%    71.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Insert/bun-4                 28.00 ± 0%    28.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Insert/ent-4                 66.00 ± 0%    66.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Insert100/database-sql-4     619.0 ± 0%    619.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Insert100/goichi-orm-4       616.0 ± 0%    616.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Insert100/sqlx-4             433.0 ± 0%    433.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Insert100/gorm-4            1.061k ± 0%   1.061k ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Insert100/bun-4              826.0 ± 0%    826.0 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Insert100/ent-4             2.960k ± 0%   2.960k ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Update/database-sql-4        17.00 ± 0%    17.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Update/goichi-orm-4          25.00 ± 0%    25.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Update/sqlx-4                27.00 ± 0%    27.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Update/gorm-4                64.00 ± 0%    64.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Update/bun-4                 17.00 ± 0%    17.00 ± 0%       ~ (p=1.000 n=12) ¹
+Database/MariaDB/Update/ent-4                 69.00 ± 0%    69.00 ± 0%       ~ (p=1.000 n=12) ¹
+geomean                                       110.8         110.8       +0.00%
+¹ all samples are equal

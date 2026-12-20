@@ -1,0 +1,11 @@
+=== RUN   TestFakeReads
+--- PASS: TestFakeReads (0.01s)
+=== RUN   TestDatabases
+=== RUN   TestDatabases/Postgres
+=== RUN   TestDatabases/MySQL
+=== RUN   TestDatabases/MariaDB
+--- PASS: TestDatabases (4.92s)
+    --- PASS: TestDatabases/Postgres (1.86s)
+    --- PASS: TestDatabases/MySQL (1.81s)
+    --- PASS: TestDatabases/MariaDB (1.25s)
+PASS
