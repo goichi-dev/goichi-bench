@@ -344,8 +344,8 @@ go run ./cmd/goichi-bench -frameworks goichi,gx-notimeout,gx-nomw,gx-bare,fiber 
 
 `gx-typed` serves the same routes with goichi's typed handlers (`goichi.Get`,
 `goichi.Post`), which bind route parameters and the body through `Bind`, to show
-what the typed form costs next to `c.Param` and `c.Bind` by hand. Not measured
-yet; it needs a goichi release with typed handlers.
+what the typed form costs next to `c.Param` and `c.Bind` by hand (goichi
+v0.23.0 and later). Not measured on the benchmark host yet.
 
 ```bash
 go run ./cmd/goichi-bench -frameworks goichi,gx-typed -out results/typed.json
@@ -803,8 +803,8 @@ The binary still links against the host's glibc.
 ### Laravel for Go
 
 [Laravel for Go](https://github.com/laravel/go-framework) (`go.laravel.com`) is
-served by its own module in `laravel/`, pinned in `laravel/go.mod`, because it
-needs Go 1.27 while this module still builds on Go 1.26. The orchestrator builds
+served by its own module in `laravel/`, pinned in `laravel/go.mod`, which it got
+when this module still built on Go 1.26. The orchestrator builds
 it with the same `go` as everything else in the run and drives it like the Rust
 frameworks: same correctness gate, same load generator, `-threads` as its
 `GOMAXPROCS`, no in-process figures.

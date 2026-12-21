@@ -1,15 +1,15 @@
 module github.com/goichi-dev/goichi-bench
 
-go 1.26.4
+go 1.27.5
 
 require (
 	github.com/gin-gonic/gin v1.12.0
 	github.com/go-chi/chi/v5 v5.5.0
 	github.com/gofiber/fiber/v3 v3.4.0
-	github.com/goichi-dev/goichi v0.22.3-0.20261221024543-3bef1e00e2bf
+	github.com/goichi-dev/goichi v0.23.0
 	github.com/labstack/echo/v4 v4.16.6
 	github.com/savsgio/atreugo/v11 v11.13.2
-	github.com/valyala/fasthttp v1.83.0
+	github.com/valyala/fasthttp v1.84.0
 	golang.org/x/sys v0.51.0
 )
 
@@ -31,7 +31,7 @@ require (
 	github.com/golang-jwt/jwt/v5 v5.4.0 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/json-iterator/go v1.1.12 // indirect
-	github.com/klauspost/compress v1.20.5 // indirect
+	github.com/klauspost/compress v1.21.0 // indirect
 	github.com/klauspost/cpuid/v2 v2.3.0 // indirect
 	github.com/labstack/gommon v0.5.0 // indirect
 	github.com/leodido/go-urn v1.4.0 // indirect
