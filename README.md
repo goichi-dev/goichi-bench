@@ -148,6 +148,26 @@ and fasthttp v1.82.0, goichi v0.16.0 and goichi v0.21.0 were measured on their o
   atreugo, fiber, gin and Laravel for Go on every scenario, and goichi uses 0.3%
   less to 4.3% more (`static` +3.9%, `post` +4.3%), the largest change in this
   run. In-process, goichi's allocations are unchanged on every scenario.
+- goichi v0.22.2 against v0.21.0 (2026-12-21,
+  [`results/ab-v0.21.0-v0.22.2/`](results/ab-v0.21.0-v0.22.2/)): Go 1.27.5,
+  goichi, fiber and gin, alternated as v0.21.0, v0.22.2, v0.22.2, v0.21.0,
+  v0.21.0, v0.22.2. v0.22.2 requires fasthttp v1.83.0, so fiber ran on it too
+  in those runs; the v0.21.0 runs used v1.82.0. The first v0.21.0 and the first
+  v0.22.2 run were repeated after another process on the host used 1–1.3 cores
+  during them. Server CPU per request moved by 0.4% or less for gin, and by
+  1.1% or less for fiber except `post` (−3.1%). goichi moved by 1.7% or less on
+  `param`, `params3`, `json` and `many`. On `static` all three v0.22.2 runs used
+  more than all three v0.21.0 runs: 13.18–13.27 µs against 12.86–13.01 µs,
+  +2.5% or 0.3 µs, while fiber moved by 0.4%. In-process `static` did not move
+  (932 and 934 ns), and the request-context change in v0.22.2 touches only
+  streamed and hijacked requests, so the cause is not identified. On `post`
+  goichi used 6.0% more (17.42–19.19 µs against 16.94–17.43 µs), and in-process
+  `post` takes 6.8% longer (3038–3052 ns against 2852–2896 ns) with the same
+  allocations. That is `Bind`: since v0.22.2 it keeps fields tagged query,
+  param or header out of a JSON body (GHSA-g849-xrvh-9c3r) and looks the struct
+  type up twice per call, about 36 ns on a laptop, which explains part of the
+  gap. fiber's `static` throughput fell 9% with unchanged server CPU per
+  request, so throughput is not compared in this run.
 
 ![HTTP throughput](docs/throughput.svg)
 
