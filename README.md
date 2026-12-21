@@ -794,8 +794,8 @@ The binary still links against the host's glibc.
 ### Laravel for Go
 
 [Laravel for Go](https://github.com/laravel/go-framework) (`go.laravel.com`) is
-served by its own module in `laravel/`, pinned in `laravel/go.mod`, because it
-needs Go 1.27 while this module still builds on Go 1.26. The orchestrator builds
+served by its own module in `laravel/`, pinned in `laravel/go.mod`, which it got
+when this module still built on Go 1.26. The orchestrator builds
 it with the same `go` as everything else in the run and drives it like the Rust
 frameworks: same correctness gate, same load generator, `-threads` as its
 `GOMAXPROCS`, no in-process figures.
