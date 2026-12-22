@@ -970,6 +970,21 @@ Postgres, over its own connection with the simple protocol. `Overhead` shows the
 libraries alone: goichi-orm adds the least of them on every operation but one
 row by id, where sqlx is a little faster.
 
+### Results: goichi-orm 34f3ce7 (after v0.2.0) on the R640
+
+One night (2026-12-22), the same setup and 12 rounds, goichi-orm 34f3ce7 (v0.2.0
+and its two fixes, the v0.2.1 candidate): rounds and the benchstat comparison
+with the v0.1.0 nights are in
+[`results/orm-r640-34f3ce7`](results/orm-r640-34f3ce7). goichi-orm allocates
+exactly as v0.1.0 did on all 150 benchmarks. Against a real database every
+library took up to 56 percent longer than in the v0.1.0 nights, plain
+`database/sql` as much as the others (MySQL `Update` +56%, Postgres `Page100`
++2%, Postgres `Insert100` 4% shorter), so that change is the databases' and
+not the libraries'. goichi-orm's
+ratio to `database/sql` stayed within ±0.02 of the tables above, or dropped,
+on every database operation. In `Overhead` it takes 0.5 to 2.7 percent longer
+(`ByID` +2.7%, `Insert100` +2.5%), while `database/sql` moved by 0.9% or less.
+
 ## How the comparison is kept honest
 
 **Every framework returns the same bytes.** Before any timing, each server is
