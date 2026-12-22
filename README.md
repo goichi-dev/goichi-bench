@@ -953,9 +953,10 @@ and its two fixes, the v0.2.1 candidate): rounds and the benchstat comparison
 with the v0.1.0 nights are in
 [`results/orm-r640-34f3ce7`](results/orm-r640-34f3ce7). goichi-orm allocates
 exactly as v0.1.0 did on all 150 benchmarks. Against a real database every
-library took 2 to 56 percent longer than in the v0.1.0 nights, plain
+library took up to 56 percent longer than in the v0.1.0 nights, plain
 `database/sql` as much as the others (MySQL `Update` +56%, Postgres `Page100`
-+2%), so that change is the databases' and not the libraries'. goichi-orm's
++2%, Postgres `Insert100` 4% shorter), so that change is the databases' and
+not the libraries'. goichi-orm's
 ratio to `database/sql` stayed within ±0.02 of the tables above, or dropped,
 on every database operation. In `Overhead` it takes 0.5 to 2.7 percent longer
 (`ByID` +2.7%, `Insert100` +2.5%), while `database/sql` moved by 0.9% or less.
