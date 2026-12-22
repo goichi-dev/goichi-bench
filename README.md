@@ -168,6 +168,20 @@ and fasthttp v1.82.0, goichi v0.16.0 and goichi v0.21.0 were measured on their o
   type up twice per call, about 36 ns on a laptop, which explains part of the
   gap. fiber's `static` throughput fell 9% with unchanged server CPU per
   request, so throughput is not compared in this run.
+- goichi typed handlers (2026-12-22,
+  [`results/typed-ae70989/`](results/typed-ae70989/)): Go 1.27.5, goichi
+  master ae70989 (the v0.24.0 candidate), `gx-typed` on the same commit and
+  fiber, six runs alternated as goichi, gx-typed, fiber and gx-typed, goichi,
+  fiber. Server CPU per request, median of the six runs, against `goichi`:
+  `gx-typed` costs 7.5% more on `param` (14.81 µs against 13.78) and 7.6% more
+  on `params3`, 3.9% on `many`, 1.6% on `static` and 0.7% on `json`, and 1.8%
+  less on `post`. In-process, binding the route parameters adds one allocation
+  on `param`, `params3` and `many` (`param` 1583 ns and 3 allocations against
+  1264 ns and 2). Against fiber, goichi uses 0.4% to 18.9% less on every
+  scenario but `static`, where it uses 9.6% more (12.73 µs against 11.61): the
+  default middleware, which fiber does not run, costs that much on a request
+  that does nothing else. Next to the v0.22.2 runs, goichi's `static` fell from
+  13.18–13.27 µs to 12.59–12.95 µs.
 
 ![HTTP throughput](docs/throughput.svg)
 
@@ -340,6 +354,16 @@ them:
 
 ```bash
 go run ./cmd/goichi-bench -frameworks goichi,gx-notimeout,gx-nomw,gx-bare,fiber -out results/variants.json
+```
+
+`gx-typed` serves the same routes with goichi's typed handlers (`goichi.Get`,
+`goichi.Post`), which bind route parameters and the body through `Bind`, to show
+what the typed form costs next to `c.Param` and `c.Bind` by hand (goichi
+v0.23.0 and later). Measured on the benchmark host on 2026-12-22, see the
+results list above.
+
+```bash
+go run ./cmd/goichi-bench -frameworks goichi,gx-typed -out results/typed.json
 ```
 
 ### Go and Rust: goichi, goichi-rs and axum
