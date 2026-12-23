@@ -1,6 +1,6 @@
 // Package ormbench compares goichi-orm with database/sql, sqlx, GORM,
 // uptrace/bun, ent and native pgx on the same table and the same operations, on
-// Postgres, MySQL and MariaDB.
+// Postgres, MySQL, MariaDB and SQLite.
 package ormbench
 
 import (
@@ -18,9 +18,11 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jmoiron/sqlx"
+	"github.com/libtnb/sqlite"
 	"github.com/uptrace/bun"
 	"github.com/uptrace/bun/dialect/mysqldialect"
 	"github.com/uptrace/bun/dialect/pgdialect"
+	"github.com/uptrace/bun/dialect/sqlitedialect"
 	"github.com/uptrace/bun/schema"
 	"gorm.io/driver/mysql"
 	"gorm.io/driver/postgres"
@@ -36,6 +38,8 @@ const (
 	insertRow  = insertHead + "(?, ?, ?, ?)"
 	updateByID = "UPDATE patients SET name = ?, email = ? WHERE id = ?"
 	returning  = " RETURNING id"
+
+	cachedStatements = 64
 )
 
 var (
@@ -107,7 +111,12 @@ func sqlStores(db, bunDB *sql.DB, d orm.Dialect) ([]named, error) {
 	q, driver := postgresSQL, "pgx"
 	dialector := postgres.New(postgres.Config{Conn: db})
 	entDialect, bunDialect := dialect.Postgres, schema.Dialect(pgdialect.New())
-	if d != orm.Postgres {
+	switch d {
+	case orm.SQLite:
+		q, driver = mysqlSQL, "sqlite"
+		dialector = sqlite.New(sqlite.Config{Conn: db})
+		entDialect, bunDialect = dialect.SQLite, sqlitedialect.New()
+	case orm.MySQL, orm.MariaDB:
 		q, driver = mysqlSQL, "mysql"
 		dialector = mysql.New(mysql.Config{Conn: db})
 		entDialect, bunDialect = dialect.MySQL, mysqldialect.New()
@@ -120,14 +129,22 @@ func sqlStores(db, bunDB *sql.DB, d orm.Dialect) ([]named, error) {
 	if err != nil {
 		return nil, err
 	}
-	return []named{
+	stores := []named{
 		{"database-sql", sqlStore{db, q}},
 		{"goichi-orm", goichiStore{orm.New(db, d)}},
 		{"sqlx", sqlxStore{sqlx.NewDb(db, driver), q}},
 		{"gorm", gormStore{g}},
 		{"bun", bunStore{bun.NewDB(bunDB, bunDialect)}},
 		{"ent", entStore{ent.NewClient(ent.Driver(entsql.OpenDB(entDialect, db)))}},
-	}, nil
+	}
+	if d == orm.Postgres {
+		return stores, nil
+	}
+	if d != orm.SQLite {
+		stores = append(stores, named{"goichi-orm-cached", goichiStore{orm.New(db, d, orm.CacheStatements(cachedStatements))}})
+	}
+	prepared := g.Session(&gorm.Session{PrepareStmt: true})
+	return append(stores, named{"gorm-prepared", gormStore{prepared}}), nil
 }
 
 func (q statements) mark(b *strings.Builder, n int) {
