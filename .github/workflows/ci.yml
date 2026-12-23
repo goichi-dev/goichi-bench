@@ -58,9 +58,17 @@ jobs:
         run: go vet ./...
 
   smoke:
-    name: smoke run
+    name: smoke run (${{ matrix.set }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - set: go
+            frameworks: atreugo,fiber,goichi,gin,laravel,laravel-bare,echo,chi
+          - set: rust
+            frameworks: goichi-rs,axum,actix,laravel-rs,laravel-rs-bare
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Laravel for Go needs Go 1.27, and a run builds every Go framework with
@@ -71,8 +79,14 @@ jobs:
           check-latest: true
           cache: ${{ github.ref == 'refs/heads/master' }}
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        if: matrix.set == 'rust'
         with:
           toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: matrix.set == 'rust'
+        with:
+          workspaces: rust
+          save-if: ${{ github.ref == 'refs/heads/master' }}
 
       # A shared CI runner cannot produce numbers worth publishing, but it can
       # prove the harness still works: every framework starts, answers every
@@ -81,7 +95,7 @@ jobs:
       - name: benchmark harness runs and every framework passes the gate
         run: |
           go run ./cmd/goichi-bench \
-            -frameworks atreugo,fiber,goichi,gin,laravel,laravel-bare,echo,chi,goichi-rs,axum,actix,laravel-rs,laravel-rs-bare \
+            -frameworks ${{ matrix.frameworks }} \
             -duration 300ms -warmup 100ms -repeat 1 \
             -benchtime 50ms -connections 8 \
             -out "${RUNNER_TEMP}/ci.json"
@@ -127,6 +141,32 @@ jobs:
         run: go mod verify
       - name: vet
         run: go vet ./...
+
+  orm-lint:
+    name: orm lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: orm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27'
+          check-latest: true
+          cache: ${{ github.ref == 'refs/heads/master' }}
+          cache-dependency-path: orm/go.sum
+      - name: gofmt
+        run: test -z "$(gofmt -l .)"
+      - name: go mod tidy is clean
+        run: |
+          go mod tidy
+          git diff --exit-code -- go.mod go.sum
+      - name: vet
+        run: go vet ./...
+      - name: staticcheck
+        run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
 
   orm:
     name: orm
@@ -181,16 +221,6 @@ jobs:
           check-latest: true
           cache: ${{ github.ref == 'refs/heads/master' }}
           cache-dependency-path: orm/go.sum
-      - name: gofmt
-        run: test -z "$(gofmt -l .)"
-      - name: go mod tidy is clean
-        run: |
-          go mod tidy
-          git diff --exit-code -- go.mod go.sum
-      - name: vet
-        run: go vet ./...
-      - name: staticcheck
-        run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
       - name: every library reads and writes the same rows
         run: go test -race -count=1 -v .
       - name: benchmarks run
