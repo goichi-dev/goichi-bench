@@ -1119,9 +1119,9 @@ checksum = "1033caf0b349c518623b5396bfb2cf0bddf44f0306d543a250e5743297aafd10"
 
 [[package]]
 name = "goichi"
-version = "0.0.9"
+version = "0.0.13"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "63aca015221333a2d69aae2fd12a0759e97101b0a0ca7f8cfd2a7c7bf1b5c532"
+checksum = "54e5cf5943a2f331cc53a9f584724b99c1f1dd7e0e4fa88762fb98be04a25128"
 dependencies = [
  "base64",
  "bytes",
@@ -1135,6 +1135,7 @@ dependencies = [
  "httpdate",
  "hyper",
  "hyper-util",
+ "multer 3.1.0",
  "schemars",
  "serde",
  "serde_json",
@@ -2087,7 +2088,7 @@ dependencies = [
  "matchit",
  "mime_guess",
  "minijinja",
- "multer",
+ "multer 4.0.0-rc.1",
  "num-bigint 0.5.1",
  "percent-encoding",
  "regex",
@@ -2471,6 +2472,23 @@ dependencies = [
  "log",
  "wasi",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "multer"
+version = "3.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "83e87776546dc87511aa5ee218730c92b666d7264ab6ed41f9d215af9cd5224b"
+dependencies = [
+ "bytes",
+ "encoding_rs",
+ "futures-util",
+ "http 1.6.0",
+ "httparse",
+ "memchr",
+ "mime",
+ "spin",
+ "version_check",
 ]
 
 [[package]]
