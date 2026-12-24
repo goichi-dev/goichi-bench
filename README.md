@@ -58,7 +58,7 @@ Go 1.26.4, are in [`results/r640-v0.7.0.json`](results/r640-v0.7.0.json); see
 [Go 1.26 to Go 1.27](#go-126-to-go-127) for why the two are not compared as if
 only the frameworks differed.
 
-The module now pins goichi v0.21.0. v0.8.0 and v0.9.0 added APIs (cookies,
+The module now pins goichi v0.25.0. v0.8.0 and v0.9.0 added APIs (cookies,
 files, redirects, server-sent events, `App.Test`) and v0.9.1 only updated a
 dependency of the MQTT client; none of them changed the request path these
 scenarios take. v0.10.0 and v0.11.0 add one field assignment and a
@@ -75,7 +75,8 @@ cannot be read is answered. v0.21.0 adds one pointer to `Context` and a nil
 check when the router releases it; `Bind` reads the body in the branch that
 uses it, and its other changes (`WrapHTTP`, the request context, multipart
 bodies) are on paths no scenario takes. Reruns of the same six frameworks with goichi
-v0.9.1, v0.11.0, v0.16.0 and v0.21.0 agree with the v0.7.0 tables, so they stand,
+v0.9.1, v0.11.0, v0.16.0 and v0.21.0, and of four of them with v0.25.0, agree
+with the v0.7.0 tables, so they stand,
 and fasthttp v1.82.0, goichi v0.16.0 and goichi v0.21.0 were measured on their own:
 
 - goichi v0.9.1 (2026-12-09,
@@ -182,6 +183,21 @@ and fasthttp v1.82.0, goichi v0.16.0 and goichi v0.21.0 were measured on their o
   default middleware, which fiber does not run, costs that much on a request
   that does nothing else. Next to the v0.22.2 runs, goichi's `static` fell from
   13.18–13.27 µs to 12.59–12.95 µs.
+- goichi v0.25.0 against atreugo, fiber and gin (2026-12-24, ten runs,
+  [`results/r640-go1.27-v0.25.0/`](results/r640-go1.27-v0.25.0/)): Go 1.27.5 and
+  fasthttp v1.84.0, goichi at commit 6c08529, which differs from the v0.25.0 tag
+  only in comments and documents; the files record it as `(devel)`. The order of
+  the frameworks rotated by one from run to run, and `gx-typed` ran too. No request
+  failed. One run was repeated because a video render overlapped it. Other work
+  loaded the host during runs 1 to 5 and cut single results by up to half, so
+  the comparison uses the median of runs 6 to 10, each framework against goichi
+  in the same run. goichi serves as many requests as fiber on `static` and 2.5%
+  (`param`) to 15.3% (`many`) more on the rest, 1.3–8.6% more than atreugo and
+  56–74% more than gin. Its server CPU per request is 2.8–20.0% below fiber's
+  and 2.9–9.9% below atreugo's on five scenarios, and on `static` 7.4% and 8.0%
+  above them; it is 49–55% below gin's. `gx-typed` costs 1–7% more CPU than
+  `goichi`. Over all ten runs the median server CPU per request is within 5% of the
+  v0.7.0 table for every framework and scenario.
 
 ![HTTP throughput](docs/throughput.svg)
 
