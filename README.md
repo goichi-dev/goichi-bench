@@ -372,6 +372,12 @@ them:
 go run ./cmd/goichi-bench -frameworks goichi,gx-notimeout,gx-nomw,gx-bare,fiber -out results/variants.json
 ```
 
+Four more variants serve the same routes behind one middleware, to compare
+goichi versions rather than frameworks: `gx-cache` answers from `Cache`,
+`gx-idempotency` sends a new `Idempotency-Key` with every request (it matters
+for `post` only), `gx-timeout` runs the handler behind `Timeout`, and
+`gx-session` loads a session and reads a value of it.
+
 `gx-typed` serves the same routes with goichi's typed handlers (`goichi.Get`,
 `goichi.Post`), which bind route parameters and the body through `Bind`, to show
 what the typed form costs next to `c.Param` and `c.Bind` by hand (goichi
