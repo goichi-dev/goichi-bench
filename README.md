@@ -58,7 +58,7 @@ Go 1.26.4, are in [`results/r640-v0.7.0.json`](results/r640-v0.7.0.json); see
 [Go 1.26 to Go 1.27](#go-126-to-go-127) for why the two are not compared as if
 only the frameworks differed.
 
-The module now pins goichi v0.25.0. v0.8.0 and v0.9.0 added APIs (cookies,
+The module now pins goichi v0.26.0. v0.8.0 and v0.9.0 added APIs (cookies,
 files, redirects, server-sent events, `App.Test`) and v0.9.1 only updated a
 dependency of the MQTT client; none of them changed the request path these
 scenarios take. v0.10.0 and v0.11.0 add one field assignment and a
@@ -74,7 +74,9 @@ are 18 bytes shorter. v0.20.0 adds one boolean to
 cannot be read is answered. v0.21.0 adds one pointer to `Context` and a nil
 check when the router releases it; `Bind` reads the body in the branch that
 uses it, and its other changes (`WrapHTTP`, the request context, multipart
-bodies) are on paths no scenario takes. Reruns of the same six frameworks with goichi
+bodies) are on paths no scenario takes. v0.26.0 copies one more string into
+`Context` and otherwise changes middleware no scenario of the tables uses. Reruns
+of the same six frameworks with goichi
 v0.9.1, v0.11.0, v0.16.0 and v0.21.0, and of four of them with v0.25.0, agree
 with the v0.7.0 tables, so they stand,
 and fasthttp v1.82.0, goichi v0.16.0 and goichi v0.21.0 were measured on their own:
