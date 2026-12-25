@@ -54,7 +54,7 @@ var (
 
 // Patient is the row every library reads and writes.
 type Patient struct {
-	ID        int64          `db:"id" gorm:"primaryKey" bun:"id,pk,autoincrement"`
+	ID        int64          `db:"id" orm:"pk" gorm:"primaryKey" bun:"id,pk,autoincrement"`
 	Name      string         `db:"name"`
 	Hosp      string         `db:"hosp"`
 	Email     sql.NullString `db:"email"`
