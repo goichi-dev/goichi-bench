@@ -2,6 +2,7 @@ package apps
 
 import (
 	"github.com/goichi-dev/goichi"
+	"github.com/goichi-dev/goichi/core"
 )
 
 // gx-typed serves the same routes as "goichi" with typed handlers
@@ -25,23 +26,23 @@ func buildGoichiTyped() *App {
 		Server: goichi.ServerConfig{AppName: "bench", ShowStartup: &show},
 	})
 
-	goichi.Get(app, "/ping", func(c *goichi.Context, _ struct{}) (string, error) {
+	goichi.Get(app, "/ping", func(c *core.Context, _ struct{}) (string, error) {
 		return "pong", nil
 	})
-	goichi.Get(app, "/user/:id", func(c *goichi.Context, in typedID) (IDResult, error) {
+	goichi.Get(app, "/user/:id", func(c *core.Context, in typedID) (IDResult, error) {
 		return IDResult(in), nil
 	})
-	goichi.Get(app, "/user/:id/posts/:pid/comments/:cid", func(c *goichi.Context, in typedParams) (ParamsResult, error) {
+	goichi.Get(app, "/user/:id/posts/:pid/comments/:cid", func(c *core.Context, in typedParams) (ParamsResult, error) {
 		return ParamsResult(in), nil
 	})
-	goichi.Get(app, "/json", func(c *goichi.Context, _ struct{}) (User, error) {
+	goichi.Get(app, "/json", func(c *core.Context, _ struct{}) (User, error) {
 		return SampleUser, nil
 	})
-	goichi.Post(app, "/echo", func(c *goichi.Context, in EchoRequest) (goichi.Reply[EchoRequest], error) {
+	goichi.Post(app, "/echo", func(c *core.Context, in EchoRequest) (goichi.Reply[EchoRequest], error) {
 		return goichi.Reply[EchoRequest]{Status: 200, Body: in}, nil
 	})
 	for _, p := range fillerPaths(colonParam) {
-		goichi.Get(app, p, func(c *goichi.Context, in typedID) (IDResult, error) {
+		goichi.Get(app, p, func(c *core.Context, in typedID) (IDResult, error) {
 			return IDResult(in), nil
 		})
 	}

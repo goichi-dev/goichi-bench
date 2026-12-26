@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/goichi-dev/goichi"
+	"github.com/goichi-dev/goichi/core"
 	"github.com/goichi-dev/goichi/middleware"
 	"github.com/goichi-dev/goichi/session"
 	"github.com/valyala/fasthttp"
@@ -34,7 +35,7 @@ func init() {
 
 func withHeader(set func(h *fasthttp.RequestHeader)) goichi.Middleware {
 	return func(next goichi.Handler) goichi.Handler {
-		return func(c *goichi.Context) error {
+		return func(c *core.Context) error {
 			set(&c.RequestCtx.Request.Header)
 			return next(c)
 		}
@@ -60,7 +61,7 @@ func goichiBehind(name string, m ...goichi.Middleware) *App {
 func buildGoichiSession() *App {
 	sessions := session.New(session.Config{Store: session.NewMemoryStore()})
 	login := goichi.New()
-	login.GET("/", func(c *goichi.Context) error { return session.Get(c).Set("user", 7) }, sessions)
+	login.GET("/", func(c *core.Context) error { return session.Get(c).Set("user", 7) }, sessions)
 	ctx := new(fasthttp.RequestCtx)
 	ctx.Init(new(fasthttp.Request), nil, nil)
 	login.Router.HandleRequest(ctx)
@@ -73,7 +74,7 @@ func buildGoichiSession() *App {
 
 	return goichiBehind("gx-session", withHeader(func(h *fasthttp.RequestHeader) { h.SetCookie("session", id) }), sessions,
 		func(next goichi.Handler) goichi.Handler {
-			return func(c *goichi.Context) error {
+			return func(c *core.Context) error {
 				var user int
 				if ok, err := session.Get(c).Get("user", &user); err != nil || !ok {
 					return c.Unauthorized("no session")
