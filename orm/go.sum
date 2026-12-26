@@ -25,8 +25,8 @@ github.com/go-sql-driver/mysql v1.11.0 h1:0dFnuu2mR7g+8Smo/rL18y1WnTLgVrHttzSahf
 github.com/go-sql-driver/mysql v1.11.0/go.mod h1:evJsoGjlO/9BFsnfXyjtluDYb3OSGzPNOnUaBl/2Dao=
 github.com/go-test/deep v1.0.3 h1:ZrJSEWsXzPOxaZnFteGEfooLba+ju3FYIbOrS+rQd68=
 github.com/go-test/deep v1.0.3/go.mod h1:wGDj63lr65AM2AQyKZd/NYHGb0R+1RLqB8NKt3aSFNA=
-github.com/goichi-dev/goichi-orm v0.5.1-0.20261224084149-8b23b42139a3 h1:wXWkCRQB5MaOdfXVeocB5cdT4PsPicxEcdKhi1STGHo=
-github.com/goichi-dev/goichi-orm v0.5.1-0.20261224084149-8b23b42139a3/go.mod h1:Ntzi2KiEzfCqRw1l0Tz0IgTd2Ymd+xu+43cU24tnJkU=
+github.com/goichi-dev/goichi-orm v0.6.0 h1:vSSCdbYfdqn8mysL22yuIdgmvKGiQ4HJMIZJSnuoC78=
+github.com/goichi-dev/goichi-orm v0.6.0/go.mod h1:Ntzi2KiEzfCqRw1l0Tz0IgTd2Ymd+xu+43cU24tnJkU=
 github.com/google/go-cmp v0.6.0 h1:ofyhxvXcZhMsU5ulbFiLKl/XBFqE1GSq7atu8tAmTRI=
 github.com/google/go-cmp v0.6.0/go.mod h1:17dUlkBOakJ0+DkrSSNjCkIjxS6bF9zb3elmeNGIjoY=
 github.com/google/pprof v0.0.0-20261016150608-1facf8f91b50 h1:PlNWJRxu5APSV0pWqfIsZ0qt9OOGHSWfZQ4zvx+WgWs=
