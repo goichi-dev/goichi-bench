@@ -5,7 +5,7 @@ go 1.27.0
 require (
 	entgo.io/ent v0.14.6
 	github.com/go-sql-driver/mysql v1.11.0
-	github.com/goichi-dev/goichi-orm v0.6.0
+	github.com/goichi-dev/goichi-orm v0.6.1
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/jmoiron/sqlx v1.4.0
 	github.com/libtnb/sqlite v1.3.0
