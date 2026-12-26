@@ -58,7 +58,7 @@ Go 1.26.4, are in [`results/r640-v0.7.0.json`](results/r640-v0.7.0.json); see
 [Go 1.26 to Go 1.27](#go-126-to-go-127) for why the two are not compared as if
 only the frameworks differed.
 
-The module now pins goichi v0.27.1. v0.8.0 and v0.9.0 added APIs (cookies,
+The module now pins goichi v0.27.2. v0.8.0 and v0.9.0 added APIs (cookies,
 files, redirects, server-sent events, `App.Test`) and v0.9.1 only updated a
 dependency of the MQTT client; none of them changed the request path these
 scenarios take. v0.10.0 and v0.11.0 add one field assignment and a
@@ -78,7 +78,8 @@ bodies) are on paths no scenario takes. v0.26.0 copies one more string into
 `Context` and otherwise changes middleware no scenario of the tables uses. v0.27.0
 changes how a refused request is answered, and otherwise the same middleware, the
 proxy and shutdown, which no scenario of the tables uses. v0.27.1 adds about 5 ns to
-`Context.JSON`, for the sake of `Timeout`, and no allocation. Reruns
+`Context.JSON`, for the sake of `Timeout`, and no allocation. v0.27.2
+changes what is logged about an address, not the request path. Reruns
 of the same six frameworks with goichi
 v0.9.1, v0.11.0, v0.16.0 and v0.21.0, and of four of them with v0.25.0, agree
 with the v0.7.0 tables, so they stand,
