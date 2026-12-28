@@ -1119,15 +1119,16 @@ checksum = "1033caf0b349c518623b5396bfb2cf0bddf44f0306d543a250e5743297aafd10"
 
 [[package]]
 name = "goichi"
-version = "0.0.18"
+version = "0.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1073f2897f6f9e60a9c15a5cbe7e26eda2f38f03281a9ea8efd7968b5d5d83c3"
+checksum = "b7b17a862fb4bcdc09ad908e584e7d3e2236bef0a1330481f8d9de661ed1b6bc"
 dependencies = [
  "base64",
  "bytes",
  "flate2",
  "futures-util",
  "getrandom 0.4.3",
+ "goichi-macros",
  "hmac",
  "http 1.6.0",
  "http-body",
@@ -1143,6 +1144,17 @@ dependencies = [
  "tokio",
  "tokio-tungstenite",
  "tower-service",
+]
+
+[[package]]
+name = "goichi-macros"
+version = "0.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7e5f4fa8f559d2c1bb84b83772438a4fb81091f1378cf4943f75abb5411a3e1e"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
 ]
 
 [[package]]
