@@ -82,7 +82,7 @@ proxy and shutdown, which no scenario of the tables uses. v0.27.1 adds about 5 n
 changes what is logged about an address, not the request path. v0.28.0 adds
 Cloudflare Workers and an option, and leaves that path alone. Reruns
 of the same six frameworks with goichi
-v0.9.1, v0.11.0, v0.16.0 and v0.21.0, and of four of them with v0.25.0, agree
+v0.9.1, v0.11.0, v0.16.0, v0.21.0 and v0.28.0, and of four of them with v0.25.0, agree
 with the v0.7.0 tables, so they stand,
 and fasthttp v1.82.0, goichi v0.16.0 and goichi v0.21.0 were measured on their own:
 
@@ -205,6 +205,19 @@ and fasthttp v1.82.0, goichi v0.16.0 and goichi v0.21.0 were measured on their o
   above them; it is 49–55% below gin's. `gx-typed` costs 1–7% more CPU than
   `goichi`. Over all ten runs the median server CPU per request is within 5% of the
   v0.7.0 table for every framework and scenario.
+- goichi v0.28.0, all six frameworks (2026-12-28, six runs,
+  [`results/r640-go1.27-v0.28.0/`](results/r640-go1.27-v0.28.0/)): Go 1.27.5 and
+  fasthttp v1.84.0, by day on a quiet host, with the order of the frameworks rotated by
+  one from run to run. No request failed. Other work loaded the host for part of the
+  second run and cut single results by up to 57%, so the figures are medians of the six
+  runs. Server CPU per request is within 5% of the v0.7.0 table for every framework and
+  scenario, and for goichi within 1% on five of them; on `post` goichi uses 4.9% less
+  (15.53 µs against 16.33), as in the v0.25.0 runs, and in-process `post` takes 26% less
+  time with 4 allocations instead of 5. Each framework against goichi in the same run:
+  goichi serves 1.5% (`static`) to 16.4% (`many`) more requests than fiber, 1.8–6.4% more
+  than atreugo and 58–78% more than gin. Its server CPU per request is 3.0–20.2% below
+  fiber's and 2.5–8.8% below atreugo's on five scenarios, and on `static` 7.5% and 9.0%
+  above them; it is 50–55% below gin's.
 
 ![HTTP throughput](docs/throughput.svg)
 
