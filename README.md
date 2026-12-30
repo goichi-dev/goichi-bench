@@ -58,7 +58,7 @@ Go 1.26.4, are in [`results/r640-v0.7.0.json`](results/r640-v0.7.0.json); see
 [Go 1.26 to Go 1.27](#go-126-to-go-127) for why the two are not compared as if
 only the frameworks differed.
 
-The module now pins goichi v0.31.0. v0.8.0 and v0.9.0 added APIs (cookies,
+The module now pins goichi v0.31.1. v0.8.0 and v0.9.0 added APIs (cookies,
 files, redirects, server-sent events, `App.Test`) and v0.9.1 only updated a
 dependency of the MQTT client; none of them changed the request path these
 scenarios take. v0.10.0 and v0.11.0 add one field assignment and a
