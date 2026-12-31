@@ -58,7 +58,7 @@ Go 1.26.4, are in [`results/r640-v0.7.0.json`](results/r640-v0.7.0.json); see
 [Go 1.26 to Go 1.27](#go-126-to-go-127) for why the two are not compared as if
 only the frameworks differed.
 
-The module now pins goichi v0.31.1. v0.8.0 and v0.9.0 added APIs (cookies,
+The module now pins goichi v0.32.0. v0.8.0 and v0.9.0 added APIs (cookies,
 files, redirects, server-sent events, `App.Test`) and v0.9.1 only updated a
 dependency of the MQTT client; none of them changed the request path these
 scenarios take. v0.10.0 and v0.11.0 add one field assignment and a
@@ -84,7 +84,9 @@ Cloudflare Workers and an option, and leaves that path alone. v0.28.1 changes
 checks of `Validate`, which no scenario uses. v0.29.0 changes rate limits, `Compress`, the
 API reference and Workers, and leaves that path alone. v0.30.0 to v0.30.2 change
 Workers and `JWT` and add Web Push, and leave it alone too. v0.31.0 adds a request log, which no
-scenario uses, and moves every fasthttp framework here to fasthttp v1.85.0, not measured yet. Reruns
+scenario uses, and moves every fasthttp framework here to fasthttp v1.85.0. v0.32.0 makes that log cheaper and
+changes CORS, unknown paths and refused requests, which no scenario uses. The other frameworks are newer here than in the
+tables too (fiber v3.8.0, gin v1.13.0, Laravel for Go v0.7.0): new tables follow. Reruns
 of the same six frameworks with goichi
 v0.9.1, v0.11.0, v0.16.0, v0.21.0 and v0.28.0, and of four of them with v0.25.0, agree
 with the v0.7.0 tables, so they stand,
