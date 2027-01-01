@@ -1,0 +1,17 @@
+goos: linux
+goarch: amd64
+pkg: github.com/goichi-dev/goichi-bench/orm
+cpu: Intel(R) Xeon(R) Gold 6138 CPU @ 2.00GHz
+BenchmarkOverhead/ByID/database-sql-4         	 1207723	      1988 ns/op	     520 B/op	       9 allocs/op
+BenchmarkOverhead/ByID/goichi-orm-4           	  581629	      4141 ns/op	     824 B/op	      14 allocs/op
+BenchmarkOverhead/Page100/database-sql-4      	   33147	     72537 ns/op	   36880 B/op	     216 allocs/op
+BenchmarkOverhead/Page100/goichi-orm-4        	   24704	     97644 ns/op	   27584 B/op	     120 allocs/op
+BenchmarkOverhead/In10/database-sql-4         	  223336	     10819 ns/op	    5296 B/op	      35 allocs/op
+BenchmarkOverhead/In10/goichi-orm-4           	  146493	     16606 ns/op	    5016 B/op	      42 allocs/op
+BenchmarkOverhead/Insert/database-sql-4       	  948758	      2442 ns/op	     640 B/op	      13 allocs/op
+BenchmarkOverhead/Insert/goichi-orm-4         	  625251	      3828 ns/op	     864 B/op	      15 allocs/op
+BenchmarkOverhead/Insert100/database-sql-4    	   24602	     96438 ns/op	   41891 B/op	     812 allocs/op
+BenchmarkOverhead/Insert100/goichi-orm-4      	   18952	    127015 ns/op	   42531 B/op	     506 allocs/op
+BenchmarkOverhead/Update/database-sql-4       	 2089125	      1152 ns/op	     312 B/op	       6 allocs/op
+BenchmarkOverhead/Update/goichi-orm-4         	  976407	      2409 ns/op	     520 B/op	      10 allocs/op
+PASS
