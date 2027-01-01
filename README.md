@@ -37,60 +37,130 @@ Two phases produce two kinds of number:
 
 ## Results
 
-Measured 2026-12-07 on a Linux server, Rocky Linux 10.2: a dual Xeon Gold 6138
+Measured 2027-01-01 on a Linux server, Rocky Linux 10.2: a dual Xeon Gold 6138
 (2 × 20 cores, 80 threads) and 256 GB of RAM (128 GB per NUMA node), with the
 governor at `performance`. The run was pinned
 with `taskset` to four physical cores on one NUMA node, two for the server and
-two for the load generator (`GOMAXPROCS=2` each). Every HTTP scenario ran over
+two for the load generator (`GOMAXPROCS=2` each, two tokio worker threads for
+the Rust servers). Every HTTP scenario ran over
 loopback with 64 concurrent connections: a 2 s warm-up that is discarded, then a
 5 s measured window, three times, keeping the median. These are the tool's
 defaults, and every published run on this host used them:
 
 ```bash
-taskset -c 33,35,37,39 go run ./cmd/goichi-bench -frameworks atreugo,fiber,goichi,gin,laravel,laravel-bare -out results/latest.json
+taskset -c 33,35,37,39 go run ./cmd/goichi-bench -frameworks atreugo,fiber,goichi,gin,laravel,laravel-bare,goichi-rs,axum -out results/latest.json
 ```
 
-Go 1.27.3 for every framework. goichi v0.7.0, fiber v3.4.0, atreugo v11.13.2
-(all three on fasthttp v1.81.0), gin v1.12.0, Laravel for Go v0.2.0. Raw run:
-[`results/r640-go1.27-v0.7.0.json`](results/r640-go1.27-v0.7.0.json). The
-same frameworks without Laravel, plus echo and chi, measured an hour earlier on
-Go 1.26.4, are in [`results/r640-v0.7.0.json`](results/r640-v0.7.0.json); see
-[Go 1.26 to Go 1.27](#go-126-to-go-127) for why the two are not compared as if
-only the frameworks differed.
+That run was repeated 40 times over twelve hours, in four different orders of the
+frameworks, and the figures below are medians of the 40. No round was dropped, no
+request failed and every response passed the correctness gate. The rounds are in
+[`results/r640-go1.27-v0.32.0/`](results/r640-go1.27-v0.32.0/); `median.json` there
+holds the median of every figure, and the charts are drawn from it.
 
-The module now pins goichi v0.33.0. v0.8.0 and v0.9.0 added APIs (cookies,
-files, redirects, server-sent events, `App.Test`) and v0.9.1 only updated a
-dependency of the MQTT client; none of them changed the request path these
-scenarios take. v0.10.0 and v0.11.0 add one field assignment and a
-route-pattern wrapper (about 6 ns) to that path, and v0.12.0 changes it only
-by moving every fasthttp framework here to fasthttp v1.82.0. v0.13.0 to v0.16.0
-add a deferred check to the router's error path and make `Context.JSON`
-reset the body before writing it, and v0.17.0 only adds sessions and uploads,
-which no scenario uses. v0.18.0 adds one field assignment to that path and
-changes CORS and the `Timeout` middleware, which no scenario uses. v0.19.0
-leaves that path alone but no longer sends `Server: fasthttp`, so its responses
-are 18 bytes shorter. v0.20.0 adds one boolean to
-`Context`, cleared with the rest of it, and changes only how a request that
-cannot be read is answered. v0.21.0 adds one pointer to `Context` and a nil
-check when the router releases it; `Bind` reads the body in the branch that
-uses it, and its other changes (`WrapHTTP`, the request context, multipart
-bodies) are on paths no scenario takes. v0.26.0 copies one more string into
-`Context` and otherwise changes middleware no scenario of the tables uses. v0.27.0
-changes how a refused request is answered, and otherwise the same middleware, the
-proxy and shutdown, which no scenario of the tables uses. v0.27.1 adds about 5 ns to
-`Context.JSON`, for the sake of `Timeout`, and no allocation. v0.27.2
-changes what is logged about an address, not the request path. v0.28.0 adds
-Cloudflare Workers and an option, and leaves that path alone. v0.28.1 changes
-checks of `Validate`, which no scenario uses. v0.29.0 changes rate limits, `Compress`, the
-API reference and Workers, and leaves that path alone. v0.30.0 to v0.30.2 change
-Workers and `JWT` and add Web Push, and leave it alone too. v0.31.0 adds a request log, which no
-scenario uses, and moves every fasthttp framework here to fasthttp v1.85.0. v0.32.0 makes that log cheaper and
-changes CORS, unknown paths and refused requests, which no scenario uses. v0.33.0 changes the API reference only. The other frameworks are newer here than in the
-tables too (fiber v3.8.0, gin v1.13.0, Laravel for Go v0.7.0): new tables follow. Reruns
-of the same six frameworks with goichi
-v0.9.1, v0.11.0, v0.16.0, v0.21.0 and v0.28.0, and of four of them with v0.25.0, agree
-with the v0.7.0 tables, so they stand,
-and fasthttp v1.82.0, goichi v0.16.0 and goichi v0.21.0 were measured on their own:
+Go 1.27.5 for every Go framework: goichi v0.32.0, fiber v3.8.0, atreugo v11.13.2
+(all three on fasthttp v1.85.0), gin v1.13.0, Laravel for Go v0.7.0. rustc 1.101.0
+for goichi-rs 0.0.25 and axum 0.8.9. The module now pins goichi v0.33.0, which
+changes the API reference only.
+
+![HTTP throughput](docs/throughput.svg)
+
+Requests per second (`laravel-bare` is Laravel for Go with no
+middleware; see [What Laravel for Go costs](#what-laravel-for-go-costs)):
+
+| scenario | atreugo | fiber | goichi | gin | laravel | laravel-bare | axum | goichi-rs |
+|---|---|---|---|---|---|---|---|---|
+| `static` | 103,091 | 103,095 | 105,094 | 66,502 | 32,512 | 37,614 | **106,739** | 98,143 |
+| `param` | 97,550 | 96,086 | **97,752** | 61,873 | 29,413 | 33,604 | 94,440 | 91,735 |
+| `params3` | 90,369 | 91,865 | **95,574** | 60,513 | 28,580 | 32,709 | 85,285 | 85,801 |
+| `json` | 90,508 | 87,932 | 93,012 | 57,590 | 28,162 | 32,061 | **95,245** | 91,177 |
+| `post` | 84,690 | 80,224 | **88,197** | 49,445 | 16,723 | 19,620 | 79,399 | 81,745 |
+| `many` | 96,986 | 92,172 | **97,038** | 61,674 | 28,776 | 33,311 | 91,396 | 87,321 |
+
+The Go frameworks separate by HTTP stack first: atreugo, fiber and goichi sit on
+fasthttp, gin and Laravel for Go on `net/http`. The comparisons here take each
+framework against goichi in the same round, and then the median of the 40 rounds:
+
+- **fiber:** goichi serves 1.6–1.8% more requests on `param` and `static`, 3.8–5.5%
+  more on `params3`, `json` and `many`, and 10.3% more on `post`. It was ahead in at
+  least 33 of the 40 rounds on every scenario.
+- **atreugo:** level on `param` and `many`, and 2.1–5.5% more on the other four.
+- **gin:** 58–79% more, a lead that belongs mostly to fasthttp.
+- **Laravel for Go:** 3.2–5.3 times as many.
+- **axum**, in Rust: axum is level on `static` and 2.5% ahead on `json`; goichi serves
+  3–12% more on the other four. See
+  [Go and Rust](#go-and-rust-goichi-goichi-rs-and-axum).
+
+![Server CPU per request](docs/server-cpu.svg)
+
+Throughput on loopback is bounded by the socket as much as by the framework, so
+the server's own CPU time per request is the figure that keeps separating them
+after the network path stops:
+
+| µs of server CPU per request | `static` | `param` | `params3` | `json` | `post` | `many` |
+|---|---|---|---|---|---|---|
+| atreugo | 11.4 | 13.7 | 15.1 | 15.1 | 16.8 | 13.7 |
+| fiber | 11.6 | 13.9 | 14.8 | 15.8 | 18.2 | 14.7 |
+| **goichi** | **12.5** | **13.6** | **14.1** | **14.5** | **15.6** | **13.8** |
+| gin | 24.9 | 27.0 | 27.6 | 29.3 | 35.2 | 27.1 |
+| laravel | 55.5 | 61.7 | 63.7 | 64.8 | 111.7 | 63.2 |
+| laravel-bare | 47.3 | 53.3 | 55.0 | 56.2 | 94.5 | 53.9 |
+| axum | 12.8 | 13.9 | 16.0 | 13.8 | 17.8 | 14.3 |
+| goichi-rs | 13.7 | 14.4 | 15.6 | 14.5 | 16.7 | 15.2 |
+
+goichi uses 1.9–14.1% less CPU per request than fiber on five scenarios. Against
+atreugo it uses 3.3–7.4% less on `params3`, `json` and `post` and is level on `param`
+and `many`. On `static` it still costs about 1 µs more than both: 7.5% and 9.7%. It
+uses 49–56% less than gin.
+
+The 99th percentile of the latency is 1.7–2.3 ms for goichi, 1.7–2.4 ms for atreugo,
+1.7–2.5 ms for fiber and 3.1–4.1 ms for gin ([chart](docs/latency-p99.svg)).
+
+### What Laravel for Go costs
+
+Laravel for Go v0.7.0, as an API application with its default middleware, uses
+2.2–3.2 times gin's CPU per request, and serves 51–66% fewer requests. Without
+any middleware (`laravel-bare`) it still uses 1.9–2.7 times gin's CPU. Next to the
+v0.2.0 measured on 2026-12-07 it uses 11–15% less on the GET scenarios and the same
+on `post`, while gin moved by less than 2%.
+
+The figures of v0.2.0 were checked before they were published, because they were far
+from gin's although both sit on `net/http`. The profile has not been taken again for v0.7.0:
+
+- Every response passes the same correctness gate, and the server reuses
+  connections (keep-alive), so the load is the same shape as for every other
+  framework.
+- The server runs no background work: idle, it used no CPU over ten seconds,
+  so nothing outside the requests is billed to them.
+- A CPU profile of the default stack puts close to half of its request cost in
+  `PreventRequestsDuringMaintenance`, which checks for a maintenance file on
+  disk on every request, as Laravel does in PHP. That is the framework's
+  default, so it is counted.
+- Without middleware, each request still builds several contexts, a timer for
+  the route timeout and a wrapped request and response, dozens of allocations
+  where gin makes one. Under 64 concurrent connections on two cores the garbage
+  collector pays for that, which in-process timing of one request at a time
+  shows much less of.
+
+Laravel for Go is a beta, and the gap describes v0.7.0, not the project's
+future.
+
+### Earlier runs, goichi v0.7.0 to v0.28.0
+
+The tables here used to be those of goichi v0.7.0, measured once on 2026-12-07 with Go
+1.27.3, fiber v3.4.0, atreugo v11.13.2, gin v1.12.0 and Laravel for Go v0.2.0
+([`results/r640-go1.27-v0.7.0.json`](results/r640-go1.27-v0.7.0.json)):
+
+| µs of server CPU per request | `static` | `param` | `params3` | `json` | `post` | `many` |
+|---|---|---|---|---|---|---|
+| atreugo | 11.3 | 13.5 | 15.0 | 15.3 | 16.9 | 13.7 |
+| fiber | 11.4 | 13.4 | 14.5 | 15.6 | 17.9 | 16.5 |
+| **goichi** | **12.5** | **13.5** | **14.1** | **14.4** | **16.3** | **13.8** |
+| gin | 24.9 | 27.2 | 28.1 | 29.4 | 35.1 | 27.2 |
+| laravel | 64.6 | 71.2 | 71.9 | 73.1 | 110.8 | 74.2 |
+| laravel-bare | 49.7 | 55.7 | 56.7 | 57.9 | 92.5 | 56.2 |
+
+For goichi the new figures are within 1.5% of these on five scenarios and 4% lower on
+`post`. The runs in between were compared with that table:
 
 - goichi v0.9.1 (2026-12-09,
   [`results/r640-go1.27-v0.9.1.json`](results/r640-go1.27-v0.9.1.json)):
@@ -225,79 +295,9 @@ and fasthttp v1.82.0, goichi v0.16.0 and goichi v0.21.0 were measured on their o
   fiber's and 2.5–8.8% below atreugo's on five scenarios, and on `static` 7.5% and 9.0%
   above them; it is 50–55% below gin's.
 
-![HTTP throughput](docs/throughput.svg)
-
-Requests per second, median of three measured windows, every framework passing
-the correctness gate with zero errors (`laravel-bare` is Laravel for Go with no
-middleware; see [Laravel for Go](#laravel-for-go)):
-
-| scenario | atreugo | fiber | goichi | gin | laravel | laravel-bare |
-|---|---|---|---|---|---|---|
-| `static` | 104,450 | 101,710 | **107,076** | 66,677 | 28,322 | 36,064 |
-| `param` | 96,447 | 98,686 | **99,521** | 61,936 | 25,824 | 32,368 |
-| `params3` | 88,602 | 94,122 | **95,332** | 60,482 | 25,541 | 31,851 |
-| `json` | 88,003 | 89,239 | **93,350** | 57,713 | 25,119 | 31,274 |
-| `post` | 82,361 | 81,537 | **86,200** | 49,735 | 16,885 | 20,102 |
-| `many` | 97,373 | 85,899 | **97,925** | 61,645 | 24,845 | 32,128 |
-
-The frameworks separate by HTTP stack first: atreugo, fiber and goichi sit on
-fasthttp, gin and Laravel for Go on `net/http`. Within the fasthttp group goichi
-serves the most requests on all six scenarios for the first time. Against
-fiber it is 0.8% and 1.3% ahead on `param` and `params3`, which is inside the
-run-to-run drift measured below, so those are ties; it is 4.6–5.7% ahead on
-`static`, `json` and `post`, and 14.0% ahead on `many`, the 150-route table.
-Against atreugo it is level on `many` and `static` and 3–8% ahead on the rest.
-goichi is 58–73% above gin, a lead that belongs mostly to fasthttp, and 3.7–5.1
-times Laravel for Go.
-
-![Server CPU per request](docs/server-cpu.svg)
-
-Throughput on loopback is bounded by the socket as much as by the framework, so
-the server's own CPU time per request is the figure that keeps separating them
-after the network path stops:
-
-| µs of server CPU per request | `static` | `param` | `params3` | `json` | `post` | `many` |
-|---|---|---|---|---|---|---|
-| atreugo | 11.3 | 13.5 | 15.0 | 15.3 | 16.9 | 13.7 |
-| fiber | 11.4 | 13.4 | 14.5 | 15.6 | 17.9 | 16.5 |
-| **goichi** | **12.5** | **13.5** | **14.1** | **14.4** | **16.3** | **13.8** |
-| gin | 24.9 | 27.2 | 28.1 | 29.4 | 35.1 | 27.2 |
-| laravel | 64.6 | 71.2 | 71.9 | 73.1 | 110.8 | 74.2 |
-| laravel-bare | 49.7 | 55.7 | 56.7 | 57.9 | 92.5 | 56.2 |
-
-goichi uses the least CPU per request on `params3`, `json` and `post`, matches
-fiber and atreugo on `param` and atreugo on `many`, and still costs about 1 µs
-more than both on `static`.
-
-### What Laravel for Go costs
-
-Laravel for Go v0.2.0, as an API application with its default middleware, uses
-2.2–3.2 times gin's CPU per request, and serves 56–66% fewer requests. Without
-any middleware (`laravel-bare`) it still uses twice gin's CPU. These figures
-were checked before they were published, because they are far from gin's
-although both sit on `net/http`:
-
-- Every response passes the same correctness gate, and the server reuses
-  connections (keep-alive), so the load is the same shape as for every other
-  framework.
-- The server runs no background work: idle, it used no CPU over ten seconds,
-  so nothing outside the requests is billed to them.
-- A CPU profile of the default stack puts close to half of its request cost in
-  `PreventRequestsDuringMaintenance`, which checks for a maintenance file on
-  disk on every request, as Laravel does in PHP. That is the framework's
-  default, so it is counted.
-- Without middleware, each request still builds several contexts, a timer for
-  the route timeout and a wrapped request and response, dozens of allocations
-  where gin makes one. Under 64 concurrent connections on two cores the garbage
-  collector pays for that, which in-process timing of one request at a time
-  shows much less of.
-
-Laravel for Go is a beta, and the gap describes v0.2.0, not the project's
-future.
-
 ### Go 1.26 to Go 1.27
 
-The run above and the Go 1.26.4 run in
+The v0.7.0 run above and the Go 1.26.4 run in
 [`results/r640-v0.7.0.json`](results/r640-v0.7.0.json) measured the same
 versions of atreugo, fiber, goichi and gin an hour apart on the same host, so
 the difference between them is mostly the toolchain. It did not move every
@@ -312,7 +312,7 @@ framework the same way. Server CPU per request, Go 1.27.3 against Go 1.26.4:
 
 The same toolchain made one framework 11% cheaper on a scenario and another 11%
 dearer on the next, which is why every framework in a run is built by the same
-Go. Part of goichi's lead over fiber and atreugo in the tables above appeared
+Go. Part of goichi's lead over fiber and atreugo in the v0.7.0 run appeared
 with Go 1.27: on Go 1.26.4 the three were level. These are two runs, one per
 toolchain, so differences of a few percent between them are within drift.
 
@@ -416,8 +416,33 @@ go run ./cmd/goichi-bench -frameworks goichi,gx-typed -out results/typed.json
 
 ### Go and Rust: goichi, goichi-rs and axum
 
-goichi-rs, the experimental Rust counterpart of goichi, measured on the same
-host and the same routes against axum 0.8.9 and goichi v0.6.0 (Go). Each server
+goichi-rs 0.0.25, the experimental Rust counterpart of goichi, next to axum 0.8.9 and
+goichi v0.32.0 (Go), from the 40 rounds of [Results](#results). goichi-rs and goichi
+install the same security headers on every response; axum installs no middleware. Rust
+was built by rustc 1.101.0 with `lto = "thin"` and `codegen-units = 1`.
+
+| scenario | req/s goichi | req/s goichi-rs | req/s axum | µs CPU/req goichi | goichi-rs | axum |
+|---|---|---|---|---|---|---|
+| `static` | 105,094 | 98,143 | 106,739 | 12.5 | 13.7 | 12.8 |
+| `param` | 97,752 | 91,735 | 94,440 | 13.6 | 14.4 | 13.9 |
+| `params3` | 95,574 | 85,801 | 85,285 | 14.1 | 15.6 | 16.0 |
+| `json` | 93,012 | 91,177 | 95,245 | 14.5 | 14.5 | 13.8 |
+| `post` | 88,197 | 81,745 | 79,399 | 15.6 | 16.7 | 17.8 |
+| `many` | 97,038 | 87,321 | 91,396 | 13.8 | 15.2 | 14.3 |
+
+Each pair compared within the same round, median of the 40 rounds:
+
+- **goichi-rs against axum:** 3.7–6.6% more server CPU per request on `static`, `param`,
+  `json` and `many`, 2.7% less on `params3` and 5.7% less on `post`. Its 99th percentile
+  is up to 0.25 ms longer on the GET scenarios and shorter on `post` (2.7 ms against 4.5).
+- **goichi-rs against goichi:** 5.7–10.8% more CPU on five scenarios, level on `json`.
+- The two Rust servers vary more from round to round than the Go ones, see
+  [How much of this is noise](#how-much-of-this-is-noise).
+
+The first comparison, on 2026-12-05, came out the other way round against goichi, which was
+then at v0.6.0. Since then goichi has become cheaper (see
+[What v0.6.1 changed](#what-v061-changed)), and goichi-rs has gained connection limits and
+timeouts that it did not have. That comparison was made with axum 0.8.9 too. Each server
 gets two cores: `GOMAXPROCS=2` for Go, two tokio worker threads for Rust.
 goichi-rs installs the same security headers on every response that goichi does;
 axum installs no middleware. rustc 1.100.1, Rust built with `lto = "thin"` and
@@ -435,7 +460,7 @@ the median of the rounds.
 | `post` | 75,898 | 85,383 | 81,367 | 18.8 | 15.6 | 17.0 |
 | `many` | 88,371 | 94,145 | 94,722 | 15.4 | 13.8 | 13.8 |
 
-goichi-rs spends 7–17% less server CPU per request than goichi on every
+goichi-rs `c4b5074` spent 7–17% less server CPU per request than goichi v0.6.0 on every
 scenario. Against axum it is level on `param`, `json` and `many`, ahead on
 `params3` (−8%) and `post` (−8%), and behind on `static` (+4%). Across the
 rounds the CPU figures of a framework moved by at most 4.9% (goichi-rs), 6.5%
@@ -713,6 +738,13 @@ handler would be overwritten. The copy is the correct trade.
 
 ### How much of this is noise
 
+Over the 40 rounds of the tables above, the server CPU per request of one framework on one
+scenario differs between its lowest and its highest round by 1.9–4.0% for goichi, 1.9–6.2%
+for fiber and atreugo, 1.3–2.4% for gin and Laravel for Go and 5.0–11.3% for goichi-rs and
+axum. A single run can therefore be several percent off; the medians of 40 rounds,
+compared within each round, tell smaller differences apart.
+
+Before there were that many rounds, other runs answered the same question.
 The v0.2.0 and v0.5.0 runs measured all six frameworks, so the five whose code
 did not change between them are a control group for the host itself:
 
@@ -727,8 +759,8 @@ did not change between them are a control group for the host itself:
 Across all six scenarios those five frameworks drift by at most 4.9% between the
 two runs, a median of 0.8%, and the spread inside the v0.5.0 run is
 ±0.2–5.8% (median ±1.2%). Differences smaller than that are not differences —
-which is why goichi's 0.8% and 1.3% over fiber on `param` and `params3` are
-reported as ties and its 14.0% on `many` is not.
+which is why in the v0.7.0 run goichi's 0.8% and 1.3% over fiber on `param` and
+`params3` were reported as ties and its 14.0% on `many` was not.
 
 The host is not otherwise idle: it also runs a Kubernetes test environment. The
 runs were started only after it had been at least 97% idle for several minutes,
@@ -739,11 +771,12 @@ these numbers rather than trust them.
 
 ### In-process figures
 
-The in-process phase measures allocations, and there goichi's `post` path is the
-lightest in the comparison — 5 allocations per request against fiber's 9 and
-gin's 14. Its nanoseconds-per-operation figures, however, are among the slowest here
-(817 ns on `static` against fiber's 365 ns; only chi is slower), which is not consistent with its
-HTTP result and should not be read as a cross-framework ranking: the phase calls
+The in-process phase measures allocations. goichi makes none on `static`, 1 on `json`, 2
+on the three routes with parameters and 4 on `post`; fiber makes 0, 3, 3 and 4, and gin 1,
+4, 4 and 14. In time, goichi takes 820 ns on `static` against fiber's 396 and gin's 473,
+because its default middleware runs there too, and less than fiber on the other five
+(1,972 ns against 3,535 on `post`). None of this should be read as a cross-framework
+ranking: the phase calls
 each framework's own handler through each framework's own request object, and
 those are not the same object. Its job is to compare a framework against its own
 past, which is what the version tables above use it for.
@@ -955,77 +988,106 @@ file is a temporary one (`TMPDIR`).
 - `GOICHI_BENCH_ROTATE=n` starts with another library, to spread ordering
   effects over several runs.
 
-### Results: goichi-orm v0.1.0 on the R640
+### Results: goichi-orm v0.15.0 on the R640
 
-Two nights on the R640 (2026-12-17 and 2026-12-18), 12 rounds each, every
+One night on the R640 (2027-01-01), 16 rounds, every
 round starting with another library (`GOICHI_BENCH_ROTATE`), 2 s per
 benchmark. The benchmark ran on 4 pinned threads (`taskset -c 33,35,37,39`,
 `GOMAXPROCS=4`), the databases in Docker on 4 others (`--cpuset-cpus
 41,43,45,47`, data on tmpfs): Postgres 17, MySQL 8.4, MariaDB 11.4. Built by
-Go 1.27.5 with goichi-orm 6978c33 (the code of v0.1.0), sqlx 1.4.0, GORM 1.31.2, bun 1.3.0, ent
-0.14.6, pgx 5.13.0 and go-sql-driver/mysql 1.11.0. Each round first checked
-that every library reads and writes the same rows, on all three databases.
+Go 1.27.5 with goichi-orm at #114, whose queries are those of v0.15.0, sqlx 1.4.0, GORM 1.31.2, bun 1.3.0, ent
+0.14.6, pgx 5.13.0, go-sql-driver/mysql 1.11.0 and modernc.org/sqlite 1.64.0. Before the rounds a test checked
+that every library reads and writes the same rows, on all four databases.
 
-The two nights agree: benchstat finds the geometric mean of the times 0.06%
-apart, and only 4 of 150 benchmarks differ significantly, none by more than
-1.9%. The tables give the median of all 24 rounds, its ratio to plain
-`database/sql`, and the allocations per call. Raw rounds, the load samples
-taken every 5 s during each round, and the comparison of the nights are in
-[`results/orm-r640-6978c33`](results/orm-r640-6978c33).
+The tables give the median of the 16 rounds, its ratio to plain
+`database/sql`, and the allocations per call. `Overhead` is the library alone, on a fake
+driver. The raw rounds and the load samples taken during each are in
+[`results/orm-r640-v0.15.0`](results/orm-r640-v0.15.0).
 
 **Postgres**
 
 | | database/sql | goichi-orm | sqlx | GORM | bun | ent | pgx |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| ByID | 90 µs ×1.00, 30 | 95 µs ×1.05, 38 | 94 µs ×1.04, 35 | 111 µs ×1.23, 78 | 158 µs ×1.74, 43 | 109 µs ×1.20, 106 | 90 µs ×1.00, 15 |
-| Page100 | 541 µs ×1.00, 765 | 570 µs ×1.05, 672 | 605 µs ×1.12, 870 | 821 µs ×1.52, 1441 | 713 µs ×1.32, 781 | 570 µs ×1.05, 1450 | 514 µs ×0.95, 651 |
-| In10 | 135 µs ×1.00, 104 | 142 µs ×1.05, 115 | 146 µs ×1.09, 132 | 177 µs ×1.31, 226 | 274 µs ×2.04, 120 | 161 µs ×1.19, 266 | 130 µs ×0.97, 79 |
-| Insert | 92 µs ×1.00, 21 | 94 µs ×1.03, 24 | 97 µs ×1.05, 33 | 110 µs ×1.20, 63 | 166 µs ×1.81, 28 | 101 µs ×1.10, 75 | 90 µs ×0.98, 13 |
-| Insert100 | 1429 µs ×1.00, 937 | 1505 µs ×1.05, 632 | 1506 µs ×1.05, 452 | 1765 µs ×1.24, 1376 | 4527 µs ×3.17, 828 | 1933 µs ×1.35, 3986 | 1414 µs ×0.99, 934 |
-| Update | 115 µs ×1.00, 9 | 118 µs ×1.03, 17 | 119 µs ×1.04, 19 | 132 µs ×1.15, 56 | 168 µs ×1.47, 12 | 125 µs ×1.09, 64 | 115 µs ×1.00, 7 |
+| ByID | 91 µs ×1.00, 30 | 95 µs ×1.04, 35 | 95 µs ×1.04, 35 | 112 µs ×1.23, 78 | 160 µs ×1.76, 43 | 108 µs ×1.19, 106 | 90 µs ×1.00, 15 |
+| Page100 | 542 µs ×1.00, 765 | 571 µs ×1.05, 669 | 609 µs ×1.12, 870 | 836 µs ×1.54, 1441 | 713 µs ×1.31, 781 | 577 µs ×1.06, 1450 | 520 µs ×0.96, 651 |
+| In10 | 135 µs ×1.00, 104 | 143 µs ×1.05, 111 | 146 µs ×1.08, 132 | 178 µs ×1.31, 226 | 275 µs ×2.03, 120 | 161 µs ×1.19, 266 | 130 µs ×0.96, 79 |
+| Insert | 92 µs ×1.00, 21 | 94 µs ×1.03, 23 | 97 µs ×1.05, 33 | 110 µs ×1.20, 63 | 168 µs ×1.83, 28 | 102 µs ×1.11, 75 | 89 µs ×0.97, 13 |
+| Insert100 | 1427 µs ×1.00, 937 | 1492 µs ×1.05, 631 | 1500 µs ×1.05, 452 | 1766 µs ×1.24, 1376 | 4519 µs ×3.17, 828 | 1928 µs ×1.35, 3986 | 1405 µs ×0.98, 934 |
+| Update | 115 µs ×1.00, 9 | 117 µs ×1.02, 13 | 119 µs ×1.04, 19 | 132 µs ×1.15, 56 | 170 µs ×1.48, 12 | 126 µs ×1.10, 64 | 116 µs ×1.01, 7 |
 
 **MySQL**
 
-| | database/sql | goichi-orm | sqlx | GORM | bun | ent |
-|---|---:|---:|---:|---:|---:|---:|
-| ByID | 140 µs ×1.00, 28 | 144 µs ×1.02, 36 | 142 µs ×1.01, 33 | 164 µs ×1.17, 79 | 99 µs ×0.71, 34 | 166 µs ×1.19, 106 |
-| Page100 | 651 µs ×1.00, 466 | 680 µs ×1.04, 373 | 718 µs ×1.10, 571 | 975 µs ×1.50, 1442 | 747 µs ×1.15, 772 | 776 µs ×1.19, 1450 |
-| In10 | 233 µs ×1.00, 77 | 245 µs ×1.05, 88 | 245 µs ×1.05, 102 | 278 µs ×1.19, 229 | 190 µs ×0.82, 111 | 268 µs ×1.15, 258 |
-| Insert | 198 µs ×1.00, 19 | 208 µs ×1.05, 22 | 209 µs ×1.05, 31 | 220 µs ×1.11, 56 | 151 µs ×0.76, 20 | 212 µs ×1.07, 66 |
-| Insert100 | 2525 µs ×1.00, 619 | 2618 µs ×1.04, 616 | 2584 µs ×1.02, 433 | 2666 µs ×1.06, 1045 | 2123 µs ×0.84, 717 | 2835 µs ×1.12, 2960 |
-| Update | 134 µs ×1.00, 17 | 142 µs ×1.05, 25 | 141 µs ×1.05, 27 | 153 µs ×1.14, 64 | 88 µs ×0.66, 17 | 150 µs ×1.11, 69 |
+| | database/sql | goichi-orm | goichi-orm cached | sqlx | GORM | GORM prepared | bun | ent |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| ByID | 139 µs ×1.00, 28 | 143 µs ×1.03, 33 | 74 µs ×0.53, 27 | 142 µs ×1.02, 33 | 165 µs ×1.19, 79 | 91 µs ×0.66, 73 | 99 µs ×0.72, 34 | 166 µs ×1.20, 106 |
+| Page100 | 653 µs ×1.00, 466 | 680 µs ×1.04, 370 | 606 µs ×0.93, 364 | 719 µs ×1.10, 571 | 979 µs ×1.50, 1442 | 895 µs ×1.37, 1436 | 753 µs ×1.15, 772 | 784 µs ×1.20, 1450 |
+| In10 | 232 µs ×1.00, 77 | 245 µs ×1.05, 84 | 152 µs ×0.65, 77 | 246 µs ×1.06, 102 | 278 µs ×1.20, 229 | 189 µs ×0.82, 222 | 190 µs ×0.82, 111 | 271 µs ×1.17, 258 |
+| Insert | 200 µs ×1.00, 19 | 210 µs ×1.05, 21 | 136 µs ×0.68, 19 | 208 µs ×1.04, 31 | 222 µs ×1.11, 56 | 146 µs ×0.73, 53 | 152 µs ×0.76, 20 | 215 µs ×1.07, 66 |
+| Insert100 | 2525 µs ×1.00, 619 | 2619 µs ×1.04, 615 | 1944 µs ×0.77, 517 | 2592 µs ×1.03, 433 | 2666 µs ×1.06, 1045 | 2003 µs ×0.79, 943 | 2123 µs ×0.84, 717 | 2868 µs ×1.14, 2960 |
+| Update | 135 µs ×1.00, 17 | 140 µs ×1.04, 21 | 71 µs ×0.53, 19 | 142 µs ×1.05, 27 | 154 µs ×1.15, 64 | 86 µs ×0.64, 61 | 89 µs ×0.66, 17 | 150 µs ×1.11, 69 |
 
 **MariaDB**
 
-| | database/sql | goichi-orm | sqlx | GORM | bun | ent |
-|---|---:|---:|---:|---:|---:|---:|
-| ByID | 152 µs ×1.00, 28 | 163 µs ×1.07, 36 | 157 µs ×1.03, 33 | 178 µs ×1.17, 79 | 108 µs ×0.71, 34 | 181 µs ×1.18, 106 |
-| Page100 | 642 µs ×1.00, 466 | 675 µs ×1.05, 373 | 709 µs ×1.10, 571 | 961 µs ×1.50, 1442 | 741 µs ×1.15, 772 | 766 µs ×1.19, 1450 |
-| In10 | 252 µs ×1.00, 77 | 264 µs ×1.04, 88 | 267 µs ×1.06, 102 | 296 µs ×1.17, 229 | 205 µs ×0.81, 111 | 288 µs ×1.14, 258 |
-| Insert | 143 µs ×1.00, 19 | 151 µs ×1.06, 22 | 150 µs ×1.05, 31 | 173 µs ×1.21, 71 | 106 µs ×0.74, 28 | 152 µs ×1.06, 66 |
-| Insert100 | 1848 µs ×1.00, 619 | 1967 µs ×1.06, 616 | 1912 µs ×1.03, 433 | 2094 µs ×1.13, 1061 | 1959 µs ×1.06, 826 | 2140 µs ×1.16, 2960 |
-| Update | 144 µs ×1.00, 17 | 149 µs ×1.04, 25 | 151 µs ×1.05, 27 | 166 µs ×1.15, 64 | 95 µs ×0.66, 17 | 159 µs ×1.10, 69 |
+| | database/sql | goichi-orm | goichi-orm cached | sqlx | GORM | GORM prepared | bun | ent |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| ByID | 153 µs ×1.00, 28 | 162 µs ×1.06, 33 | 80 µs ×0.52, 26 | 157 µs ×1.02, 33 | 179 µs ×1.17, 79 | 95 µs ×0.62, 72 | 107 µs ×0.70, 34 | 179 µs ×1.17, 106 |
+| Page100 | 643 µs ×1.00, 466 | 674 µs ×1.05, 370 | 588 µs ×0.91, 363 | 707 µs ×1.10, 571 | 967 µs ×1.50, 1442 | 877 µs ×1.36, 1435 | 750 µs ×1.17, 772 | 772 µs ×1.20, 1450 |
+| In10 | 253 µs ×1.00, 77 | 262 µs ×1.04, 84 | 159 µs ×0.63, 76 | 267 µs ×1.06, 102 | 298 µs ×1.18, 229 | 195 µs ×0.77, 221 | 204 µs ×0.81, 111 | 290 µs ×1.15, 258 |
+| Insert | 143 µs ×1.00, 19 | 151 µs ×1.05, 21 | 77 µs ×0.54, 19 | 152 µs ×1.06, 31 | 173 µs ×1.21, 71 | 98 µs ×0.69, 66 | 106 µs ×0.74, 28 | 154 µs ×1.08, 66 |
+| Insert100 | 1839 µs ×1.00, 619 | 1975 µs ×1.07, 615 | 1303 µs ×0.71, 517 | 1899 µs ×1.03, 433 | 2094 µs ×1.14, 1061 | 1457 µs ×0.79, 957 | 1956 µs ×1.06, 826 | 2150 µs ×1.17, 2960 |
+| Update | 143 µs ×1.00, 17 | 149 µs ×1.04, 21 | 77 µs ×0.54, 19 | 151 µs ×1.05, 27 | 166 µs ×1.16, 64 | 92 µs ×0.65, 61 | 95 µs ×0.67, 17 | 158 µs ×1.11, 69 |
+
+**SQLite**
+
+| | database/sql | goichi-orm | sqlx | GORM | GORM prepared | bun | ent |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| ByID | 32 µs ×1.00, 30 | 38 µs ×1.18, 38 | 35 µs ×1.09, 35 | 51 µs ×1.57, 79 | 32 µs ×0.99, 80 | 44 µs ×1.35, 39 | 51 µs ×1.59, 105 |
+| Page100 | 405 µs ×1.00, 997 | 459 µs ×1.13, 1003 | 480 µs ×1.18, 1102 | 748 µs ×1.84, 1939 | 746 µs ×1.84, 1940 | 557 µs ×1.37, 1272 | 497 µs ×1.23, 1681 |
+| In10 | 94 µs ×1.00, 125 | 106 µs ×1.13, 144 | 105 µs ×1.12, 150 | 141 µs ×1.50, 274 | 106 µs ×1.13, 275 | 122 µs ×1.30, 161 | 122 µs ×1.30, 276 |
+| Insert | 56 µs ×1.00, 14 | 80 µs ×1.42, 29 | 61 µs ×1.09, 26 | 95 µs ×1.70, 65 | 74 µs ×1.32, 66 | 80 µs ×1.42, 25 | 84 µs ×1.49, 72 |
+| Insert100 | 780 µs ×1.00, 621 | 863 µs ×1.11, 725 | 854 µs ×1.10, 435 | 1143 µs ×1.47, 1062 | 893 µs ×1.15, 1063 | 1076 µs ×1.38, 822 | 1283 µs ×1.65, 3171 |
+| Update | 26 µs ×1.00, 10 | 28 µs ×1.09, 15 | 30 µs ×1.13, 20 | 41 µs ×1.59, 57 | 29 µs ×1.12, 55 | 31 µs ×1.20, 13 | 36 µs ×1.39, 62 |
 
 **Overhead**
 
 | | database/sql | goichi-orm | sqlx | GORM | bun | ent |
 |---|---:|---:|---:|---:|---:|---:|
-| ByID | 2.0 µs ×1.00, 9 | 4.4 µs ×2.24, 17 | 3.8 µs ×1.95, 14 | 15 µs ×7.48, 57 | 6.8 µs ×3.46, 15 | 13 µs ×6.68, 85 |
-| Page100 | 71 µs ×1.00, 216 | 97 µs ×1.36, 123 | 130 µs ×1.82, 321 | 318 µs ×4.45, 858 | 153 µs ×2.14, 225 | 141 µs ×1.98, 901 |
-| In10 | 11 µs ×1.00, 35 | 17 µs ×1.55, 46 | 20 µs ×1.83, 63 | 45 µs ×4.18, 153 | 24 µs ×2.21, 44 | 30 µs ×2.82, 197 |
-| Insert | 2.4 µs ×1.00, 13 | 3.8 µs ×1.59, 16 | 5.7 µs ×2.38, 25 | 14 µs ×6.06, 55 | 7.1 µs ×2.98, 18 | 8.8 µs ×3.68, 66 |
-| Insert100 | 95 µs ×1.00, 812 | 122 µs ×1.29, 507 | 156 µs ×1.65, 327 | 285 µs ×3.02, 1148 | 237 µs ×2.51, 717 | 458 µs ×4.85, 3658 |
-| Update | 1.2 µs ×1.00, 6 | 2.7 µs ×2.27, 14 | 3.5 µs ×2.95, 16 | 12 µs ×10.64, 53 | 4.7 µs ×4.00, 11 | 8.0 µs ×6.80, 61 |
+| ByID | 2.0 µs ×1.00, 9 | 4.1 µs ×2.09, 14 | 3.8 µs ×1.92, 14 | 15 µs ×7.51, 57 | 6.9 µs ×3.46, 15 | 13 µs ×6.70, 85 |
+| Page100 | 72 µs ×1.00, 216 | 98 µs ×1.35, 120 | 131 µs ×1.81, 321 | 324 µs ×4.47, 858 | 156 µs ×2.15, 225 | 143 µs ×1.97, 901 |
+| In10 | 11 µs ×1.00, 35 | 17 µs ×1.53, 42 | 20 µs ×1.85, 63 | 46 µs ×4.23, 153 | 24 µs ×2.24, 44 | 31 µs ×2.84, 197 |
+| Insert | 2.4 µs ×1.00, 13 | 3.8 µs ×1.60, 15 | 5.8 µs ×2.40, 25 | 15 µs ×6.07, 55 | 7.2 µs ×2.99, 18 | 8.8 µs ×3.67, 66 |
+| Insert100 | 96 µs ×1.00, 812 | 126 µs ×1.31, 506 | 158 µs ×1.65, 327 | 291 µs ×3.04, 1148 | 239 µs ×2.50, 717 | 466 µs ×4.87, 3658 |
+| Update | 1.2 µs ×1.00, 6 | 2.4 µs ×2.09, 10 | 3.6 µs ×3.08, 16 | 13 µs ×11.08, 53 | 4.8 µs ×4.13, 11 | 8.1 µs ×6.98, 61 |
 
-On a real database the round trip dominates. Above `database/sql`, goichi-orm
-takes 2 to 7 percent, sqlx 1 to 12, ent 5 to 35 and GORM 6 to 52; pgx on its own
-pool is up to 5% faster. bun is the fastest on most operations on MySQL and
+On Postgres, MySQL and MariaDB the round trip dominates. Above `database/sql`, goichi-orm
+takes 2 to 7 percent, sqlx 2 to 12, ent 6 to 35 and GORM 6 to 54; pgx on its own
+pool is up to 4% faster. bun is the fastest of those that keep no statements on most operations on MySQL and
 MariaDB because it skips the prepare round trip (see above), and the slowest on
-Postgres, over its own connection with the simple protocol. `Overhead` shows the
+Postgres, over its own connection with the simple protocol. Keeping statements prepared saves
+that round trip too: goichi-orm then takes 52 to 93 percent of `database/sql`'s time, GORM 62 to 137.
+
+SQLite answers inside the process, so the library shows more: goichi-orm takes 9 to 18 percent above
+`database/sql` on five operations and 42 on `Insert`, where sqlx takes 9 and GORM with prepared
+statements 32. GORM with prepared statements is also faster there on `ByID`.
+
+`Overhead` shows the
 libraries alone: goichi-orm adds the least of them on every operation but one
 row by id, where sqlx is a little faster.
 
-### Results: goichi-orm 34f3ce7 (after v0.2.0) on the R640
+Each round also ran `Overhead` on goichi-orm v0.14.0 (`ab-old-*`) and on this version (`ab-new-*`): the
+allocations are equal and the times within 1.3%.
+
+### Earlier results: goichi-orm v0.1.0 on the R640
+
+Two nights (2026-12-17 and 2026-12-18) of 12 rounds each, the same setup without SQLite and
+without the prepared variants, goichi-orm 6978c33 (the code of v0.1.0). The two nights agree:
+benchstat finds the geometric mean of the times 0.06%
+apart, and only 4 of 150 benchmarks differ significantly, none by more than
+1.9%. On the three database servers goichi-orm's ratio to `database/sql` was within 0.01 of the
+tables above, with 1 to 4 more allocations per call. Raw rounds and the comparison of the nights are in
+[`results/orm-r640-6978c33`](results/orm-r640-6978c33).
+
+### Earlier results: goichi-orm 34f3ce7 (after v0.2.0) on the R640
 
 One night (2026-12-22), the same setup and 12 rounds, goichi-orm 34f3ce7 (v0.2.0
 and its two fixes, the v0.2.1 candidate): rounds and the benchstat comparison
@@ -1036,7 +1098,7 @@ library took up to 56 percent longer than in the v0.1.0 nights, plain
 `database/sql` as much as the others (MySQL `Update` +56%, Postgres `Page100`
 +2%, Postgres `Insert100` 4% shorter), so that change is the databases' and
 not the libraries'. goichi-orm's
-ratio to `database/sql` stayed within ±0.02 of the tables above, or dropped,
+ratio to `database/sql` stayed within ±0.02 of the v0.1.0 nights, or dropped,
 on every database operation. In `Overhead` it takes 0.5 to 2.7 percent longer
 (`ByID` +2.7%, `Insert100` +2.5%), while `database/sql` moved by 0.9% or less.
 
@@ -1112,9 +1174,8 @@ later.
   unexported, so it can only be driven through a real listener. It takes part
   in the HTTP phase and is reported as `n/a` in the in-process one.
 - **goichi does more per request than the others.** Its defaults install a
-  panic recoverer and six security headers (`X-Content-Type-Options`,
-  `X-Frame-Options`, `Referrer-Policy`, `X-Xss-Protection`,
-  `Content-Security-Policy`, `Strict-Transport-Security`) on every response.
+  panic recoverer and, on every response of these scenarios, three security headers
+  (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`).
   fiber, gin (`gin.New`), echo, chi and atreugo are measured with no middleware
   at all, as they ship. Its figures include that work, as its users pay for
   it. Turning the headers off to close the gap would measure a configuration
