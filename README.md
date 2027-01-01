@@ -1070,6 +1070,13 @@ SQLite answers inside the process, so the library shows more: goichi-orm takes 9
 `database/sql` on five operations and 42 on `Insert`, where sqlx takes 9 and GORM with prepared
 statements 32. GORM with prepared statements is also faster there on `ByID`.
 
+Most of that gap on `Insert` is how the new key is read. `database/sql` and sqlx ask for
+`LastInsertId` here, and goichi-orm writes `INSERT ... RETURNING`, which costs about 35% more on
+SQLite even in plain `database/sql` (a check on a laptop). goichi-orm keeps it, because on SQLite
+`LastInsertId` can be wrong without an error: for a `BIGINT PRIMARY KEY`, which SQLite does not number,
+it gives an id while the key of the row is NULL, and when a trigger skips the insert it gives the id
+of an earlier row. `RETURNING` ends in an error both times.
+
 `Overhead` shows the
 libraries alone: goichi-orm adds the least of them on every operation but one
 row by id, where sqlx is a little faster.
