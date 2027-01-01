@@ -59,8 +59,8 @@ holds the median of every figure, and the charts are drawn from it.
 
 Go 1.27.5 for every Go framework: goichi v0.32.0, fiber v3.8.0, atreugo v11.13.2
 (all three on fasthttp v1.85.0), gin v1.13.0, Laravel for Go v0.7.0. rustc 1.101.0
-for goichi-rs 0.0.25 and axum 0.8.9. The module now pins goichi v0.33.0, which
-changes the API reference only.
+for goichi-rs 0.0.25 and axum 0.8.9. The module now pins goichi v0.34.0, which
+changes the API reference and how typed handlers pick the type of text and bytes.
 
 ![HTTP throughput](docs/throughput.svg)
 
